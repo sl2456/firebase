@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>출제자 모드 ON! 진로 지문 서술형 문항 LAB</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LAB</span>
+          <span class="brand-text">
+            <span class="brand-title">진로 지문 서술형 문항 LAB</span>
+            <span class="brand-sub">고3 영어 독해와 작문 · 4. Deliver Your Voice</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="주요 페이지 이동">
+          <a class="nav-link is-active" href="./index.html" aria-current="page">홈</a>
+          <a id="nav-student" class="nav-link" href="./student.html" hidden>학생 활동</a>
+          <a id="nav-teacher" class="nav-link" href="./teacherMonitor.html" hidden>교사 화면</a>
+          <a class="nav-link" href="./demo.html">체험 데모</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-section">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow-row">
+              <span class="pill-badge pill-sage">고3 영어 독해와 작문 · 4. Deliver Your Voice</span>
+              <span class="pill-badge pill-orange">총 3차시 프로젝트</span>
+            </div>
+
+            <h1 class="hero-title">
+              <span class="accent-orange">출제자 모드 ON!</span><br />
+              진로 지문 서술형 문항 LAB
+            </h1>
+
+            <p class="hero-desc">
+              내 진로와 맞닿은 수능 영어 지문을 깊이 읽고, 지문 근거를 바탕으로 직접 서술형 문항과 예시 답안을 설계해 보세요.
+              피드백을 반영해 다듬은 문항을 학우들과 나누어 풀고, 교사는 문항 검토와 학습 과정을 함께 살피며 수업을 이끕니다.
+            </p>
+
+            <!-- Google Auth Panel -->
+            <div id="auth-gate-box" class="auth-gate-box">
+              <div id="auth-logged-out-view" class="auth-gate-row">
+                <div class="auth-gate-info">
+                  <strong>Google 계정 로그인 후 시작하기</strong>
+                  <span>로그인하면 학생 활동과 교사 모니터링 버튼이 열립니다.</span>
+                </div>
+                <button id="google-login-btn" type="button" class="btn btn-google">
+                  <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.56-5.15 3.56-8.66Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.96-1.07 7.94-2.9l-3.87-3.01c-1.07.72-2.44 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28V6.62H1.27A12 12 0 0 0 0 12c0 1.94.46 3.78 1.27 5.38l4-3.1Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.87 8.87 4.76 12 4.76Z"
+                    />
+                  </svg>
+                  <span>Google로 로그인</span>
+                </button>
+              </div>
+
+              <div id="auth-logged-in-view" class="auth-gate-row" hidden>
+                <div class="auth-gate-info">
+                  <strong id="auth-user-name">로그인 사용자</strong>
+                  <span id="auth-user-email">Google 계정 인증 완료</span>
+                </div>
+                <button id="google-logout-btn" type="button" class="btn btn-ghost btn-sm">
+                  로그아웃
+                </button>
+              </div>
+
+              <p id="auth-status-msg" class="auth-status-msg" hidden></p>
+            </div>
+
+            <!-- Shown only after Google Sign-In -->
+            <div id="hero-auth-actions" class="hero-actions" hidden>
+              <a class="btn btn-primary" href="./student.html">학생 활동 시작하기</a>
+              <a id="hero-teacher-btn" class="btn btn-teacher" href="./teacherMonitor.html" hidden>교사 화면 보기</a>
+            </div>
+
+            <p class="hero-helper">
+              수업 흐름을 먼저 가볍게 둘러보고 싶다면
+              <a href="./demo.html">서버 연결 없는 체험 화면(demo)</a>에서 예시 구성을 확인할 수 있습니다.
+            </p>
+          </div>
+
+          <aside class="summary-card" aria-label="수업 협력 구조 요약">
+            <div class="summary-card-header">
+              <h2 class="summary-card-title">이 앱에서 일어나는 수업 흐름</h2>
+              <span class="summary-tag">형성 중심 학습</span>
+            </div>
+
+            <ul class="summary-list">
+              <li class="summary-item">
+                <span class="summary-dot dot-sage">1</span>
+                <div>
+                  <strong>학생 · 진로 지문 분석과 출제</strong>
+                  <span>진로 분야의 수능 지문을 등록해 주장·요지·세부 정보·논리 관계를 분석하고, 서술형 문항과 예시 답안을 작성합니다.</span>
+                </div>
+              </li>
+              <li class="summary-item">
+                <span class="summary-dot dot-orange">2</span>
+                <div>
+                  <strong>앱 형성 피드백 &amp; 교사 검토·승인</strong>
+                  <span>지문 근거와 핵심 내용을 점검하는 앱 피드백과 교사의 검토를 거쳐 다듬어진 문항만 학급에 공개됩니다.</span>
+                </div>
+              </li>
+              <li class="summary-item">
+                <span class="summary-dot dot-sage">3</span>
+                <div>
+                  <strong>학우 문항 풀이 &amp; 과정 성찰</strong>
+                  <span>학우의 문항을 풀고 근거를 제출한 뒤, 예시 답안의 핵심 내용과 지문 근거를 참고해 자신의 답을 보완하고 성찰합니다.</span>
+                </div>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="flow-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">3-SESSION WORKFLOW</span>
+            <h2 class="section-title" id="flow-heading">3차시 학습 흐름 안내</h2>
+            <p class="section-subtitle">
+              지문을 읽는 독자에서 질문을 만드는 출제자로, 다시 서로의 생각을 읽고 답을 다듬는 협력 학습으로 이어집니다.
+            </p>
+          </div>
+
+          <div class="flow-grid">
+            <article class="flow-card">
+              <div class="flow-card-top">
+                <span class="session-badge">1차시</span>
+                <span class="flow-phase">탐색 및 분석</span>
+              </div>
+              <h3>진로 지문 등록과 구조 분석</h3>
+              <p>자신의 진로 관심 분야를 선택하고 관련 수능 영어 지문과 출처를 등록해 핵심 구조를 파악합니다.</p>
+              <ul class="flow-steps">
+                <li>진로 분야 선택 및 지문·출처 등록</li>
+                <li>글의 주장과 요지, 세부 정보 정리</li>
+                <li>문단 간 논리적 관계와 근거 문장 표시</li>
+              </ul>
+            </article>
+
+            <article class="flow-card flow-card--accent">
+              <div class="flow-card-top">
+                <span class="session-badge">2차시</span>
+                <span class="flow-phase">출제 및 수정</span>
+              </div>
+              <h3>서술형 문항 출제와 피드백 반영</h3>
+              <p>지문 근거를 바탕으로 서술형 문항과 예시 답안을 만들고, 피드백을 반영해 문항을 정교화합니다.</p>
+              <ul class="flow-steps">
+                <li>지문 근거 기반 서술형 문항·예시 답안 작성</li>
+                <li>앱 형성 피드백 확인 및 초안 수정</li>
+                <li>교사 검토와 공개 승인 후 학급 공유</li>
+              </ul>
+            </article>
+
+            <article class="flow-card">
+              <div class="flow-card-top">
+                <span class="session-badge">3차시</span>
+                <span class="flow-phase">풀이 및 성찰</span>
+              </div>
+              <h3>학우 문항 풀이와 답안 보완</h3>
+              <p>승인된 학우의 문항을 직접 풀고, 예시 답안의 핵심 내용과 지문 근거를 참고해 답안을 보완합니다.</p>
+              <ul class="flow-steps">
+                <li>학우 문항 풀이 및 지문 근거 제출</li>
+                <li>핵심 내용·근거 기반 풀이 답안 보완</li>
+                <li>초안·수정본·피드백을 비교하며 성찰</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="roles-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">ROLES &amp; SPACES</span>
+            <h2 class="section-title" id="roles-heading">학생과 교사의 역할</h2>
+            <p class="section-subtitle">
+              Google 로그인 후 역할에 맞는 학습 및 모니터링 화면으로 이동할 수 있습니다.
+            </p>
+          </div>
+
+          <div class="roles-grid">
+            <article class="role-card role-card--student">
+              <div>
+                <span class="role-label">STUDENT WORKSPACE · student.html</span>
+                <h3>학생 활동 화면</h3>
+                <p>진로 지문 등록부터 분석, 서술형 문항 제작, 피드백 반영, 학우 문항 풀이 및 성찰까지 전 과정을 진행합니다.</p>
+                <ul class="check-list">
+                  <li>진로 관심 분야 선택 및 수능 영어 지문·출처 등록</li>
+                  <li>주장·요지·세부 정보·논리 관계와 근거 분석</li>
+                  <li>서술형 문항·예시 답안 작성 및 앱·교사 피드백 반영</li>
+                  <li>학급 공유 문항 풀이, 답안 보완 및 학습 과정 성찰</li>
+                </ul>
+              </div>
+              <div>
+                <span id="role-student-locked" class="role-locked-note">상단에서 Google 로그인 후 이용 가능</span>
+                <a id="role-student-btn" class="btn btn-primary" href="./student.html" hidden>학생 활동 시작하기</a>
+              </div>
+            </article>
+
+            <article class="role-card role-card--teacher">
+              <div>
+                <span class="role-label">TEACHER MONITOR · teacherMonitor.html</span>
+                <h3>교사 모니터링 화면</h3>
+                <p>학급별 진행 현황과 학생이 등록한 지문·출처를 확인하고, 문항 검토와 공개 승인 및 수업 피드백을 제공합니다.</p>
+                <ul class="check-list">
+                  <li>학급·학생 현황 관리 및 등록 지문·출처 확인</li>
+                  <li>공유 전 서술형 문항과 예시 답안 검토 및 피드백 작성</li>
+                  <li>학급 공유를 위한 문항 공개 승인 관리</li>
+                  <li>학생별 제출·수정·풀이 이력과 어려움 지점 파악</li>
+                </ul>
+              </div>
+              <div>
+                <span id="role-teacher-locked" class="role-locked-note">상단에서 Google 로그인 후 이용 가능</span>
+                <a id="role-teacher-btn" class="btn btn-teacher" href="./teacherMonitor.html" hidden>교사 화면 보기</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="principle-heading">
+        <div class="container">
+          <div class="principle-banner">
+            <div>
+              <span class="section-kicker">FEEDBACK PRINCIPLE</span>
+              <h3 id="principle-heading">성적을 확정하는 채점이 아닌, 생각을 다듬는 형성 피드백</h3>
+              <p>
+                앱의 자동 피드백은 점수를 매겨 학생을 서열화하지 않습니다. 지문 근거와 답안의 핵심 내용이 잘 연결되었는지 스스로 점검하도록 돕고,
+                문항의 공개 승인과 최종 수업 지도는 선생님이 담당합니다.
+              </p>
+            </div>
+            <div class="principle-tags">
+              <div class="principle-chip">
+                <strong>출제 단계 피드백</strong> · 문항의 명확성, 지문 근거 일치, 예시 답안 핵심 요소 점검
+              </div>
+              <div class="principle-chip">
+                <strong>풀이 단계 피드백</strong> · 내 답안의 핵심 내용 포함 여부와 지문 근거 보완 안내
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>출제자 모드 ON! 진로 지문 서술형 문항 LAB · Firebase Google 로그인 연동</span>
+        <div class="footer-links">
+          <a id="footer-student" href="./student.html" hidden>학생 활동</a>
+          <a id="footer-teacher" href="./teacherMonitor.html" hidden>교사 화면</a>
+          <a href="./demo.html">체험 데모</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/index.js"></script>
+  </body>
+</html>

@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>학생 활동 화면 | 출제자 모드 ON! 진로 지문 서술형 문항 LAB</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LAB</span>
+          <span class="brand-text">
+            <span class="brand-title">진로 지문 서술형 문항 LAB</span>
+            <span class="brand-sub">고3 영어 독해와 작문 · 4. Deliver Your Voice</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="주요 페이지 이동">
+          <a class="nav-link" href="./index.html">홈</a>
+          <a class="nav-link is-active" href="./student.html" aria-current="page">학생 활동</a>
+          <a class="nav-link" href="./teacherMonitor.html">교사 화면</a>
+          <a class="nav-link" href="./demo.html">체험 데모</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="student-main">
+      <div class="container">
+        <!-- Signed-in Student Header Banner -->
+        <section id="student-identity-bar" class="student-identity-bar" aria-label="접속한 학생 정보" hidden>
+          <div class="student-identity-info">
+            <span id="student-avatar-dot" class="student-avatar-dot" aria-hidden="true">학</span>
+            <div class="student-identity-text">
+              <strong id="student-display-name">학생 이름</strong>
+              <span id="student-display-email">student@example.com</span>
+            </div>
+          </div>
+          <div class="action-group">
+            <span id="firebase-sync-badge" class="status-badge status-badge--ready">
+              Firestore 연동 준비 완료
+            </span>
+            <button id="student-logout-btn" type="button" class="btn btn-ghost btn-sm">로그아웃</button>
+          </div>
+        </section>
+
+        <!-- Auth Gate if visited directly without Google Sign-In -->
+        <section id="student-auth-required" class="stub-card" aria-labelledby="student-auth-title" hidden>
+          <span class="pill-badge pill-orange">Google 로그인 필요</span>
+          <h1 id="student-auth-title">Google 계정으로 로그인 후 학생 활동을 시작해 주세요</h1>
+          <p class="stub-lead">
+            작성한 지문 분석, Chatbot 대화, 서술형 문항, 학우 문항 풀이 및 성찰 기록은 로그인한 Google 계정에 안전하게 저장됩니다.
+          </p>
+          <p id="student-auth-error" class="api-feedback-msg is-error" hidden></p>
+          <div class="stub-actions" style="margin-top: 18px;">
+            <button id="student-google-login-btn" type="button" class="btn btn-google">
+              Google로 로그인하기
+            </button>
+            <a class="btn btn-ghost" href="./index.html">메인 화면으로 돌아가기</a>
+          </div>
+        </section>
+
+        <!-- Main Student Workspace (Shown after Google Sign-In) -->
+        <div id="student-workspace-content" hidden>
+          <div class="workspace-header">
+            <div>
+              <span class="pill-badge pill-sage">학생 활동 워크스페이스 · 1~3차시 통합 흐름</span>
+              <h1>출제자 모드 ON! 진로 지문 탐구 &amp; 서술형 LAB</h1>
+              <p>
+                진로 지문을 등록·분석한 뒤 AI Chatbot과 대화하며 지문을 이해하고, 서술형 문항 출제·학우 문항 풀이·성찰까지 진행합니다.
+              </p>
+            </div>
+            <div class="timing-pill-row">
+              <span id="header-chat-time-pill" class="status-badge status-badge--pending">챗봇 대화 0초</span>
+              <span id="header-author-time-pill" class="status-badge status-badge--pending">문항 작성 0초</span>
+            </div>
+          </div>
+
+          <!-- OpenAI API Key Gate (Memory-only) -->
+          <section id="api-gate-card" class="api-gate-card" aria-labelledby="api-gate-heading">
+            <div class="api-gate-top">
+              <div class="api-gate-title">
+                <h2 id="api-gate-heading">OpenAI API Key 연결 (브라우저 메모리 전용)</h2>
+                <span id="api-status-badge" class="status-badge status-badge--waiting">미확인 · AI 기능 잠금</span>
+              </div>
+              <span class="field-hint">사용 모델: GPT-5 계열 경량 모델 (gpt-5-mini)</span>
+            </div>
+
+            <form id="api-key-form" class="api-form">
+              <div class="api-input-wrap">
+                <input
+                  id="openai-key-input"
+                  type="password"
+                  class="form-control"
+                  placeholder="OpenAI API Key를 입력하세요 (sk-...)"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button id="toggle-key-visibility" type="button" class="btn-inline-toggle">보기</button>
+              </div>
+              <button id="verify-key-btn" type="submit" class="btn btn-primary btn-sm">API Key 확인</button>
+              <button id="clear-key-btn" type="button" class="btn btn-ghost btn-sm" hidden>메모리에서 지우기</button>
+            </form>
+
+            <p class="api-note">
+              입력한 API Key는 코드나 브라우저 저장소(localStorage 등)에 저장되지 않으며, 현재 탭의 메모리에서만 사용되고 새로고침 시 사라집니다.
+              API Key 확인이 완료되면 <strong>Chatbot</strong>과 <strong>AI 형성 피드백</strong> 기능이 나타납니다.
+            </p>
+            <p id="api-feedback-msg" class="api-feedback-msg" hidden></p>
+          </section>
+
+          <!-- Activity Navigation Tabs -->
+          <div class="session-tabs" role="tablist" aria-label="학생 활동 단계 선택">
+            <button
+              id="tab-authoring"
+              type="button"
+              class="session-tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-authoring"
+              data-tab="authoring"
+            >
+              <span class="tab-step-num">1</span>
+              <span>지문 분석 · Chatbot · 문항 출제</span>
+            </button>
+            <button
+              id="tab-solving"
+              type="button"
+              class="session-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-solving"
+              data-tab="solving"
+            >
+              <span class="tab-step-num">2</span>
+              <span>학우 문항 풀이 · 답안 보완</span>
+            </button>
+            <button
+              id="tab-reflection"
+              type="button"
+              class="session-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-reflection"
+              data-tab="reflection"
+            >
+              <span class="tab-step-num">3</span>
+              <span>학습 과정 성찰</span>
+            </button>
+          </div>
+
+          <!-- TAB 1: Passage Analysis -> Chatbot -> Item Authoring -->
+          <section id="panel-authoring" class="lab-stack" role="tabpanel" aria-labelledby="tab-authoring">
+            <!-- Step 1: Passage Registration & Analysis -->
+            <article class="lab-card" aria-labelledby="passage-card-title">
+              <div class="lab-card-head">
+                <div>
+                  <span class="pill-badge pill-sage">1단계 · 지문 등록 및 구조 분석</span>
+                  <h2 id="passage-card-title">진로 지문 등록과 핵심 구조 정리</h2>
+                  <p>진로 관심 분야와 지문 출처를 적고, 지문 원문을 직접 입력하거나 파일로 업로드한 뒤 구조를 분석해 보세요.</p>
+                </div>
+                <div class="action-group">
+                  <button id="fill-sample-passage-btn" type="button" class="btn btn-ghost btn-sm">
+                    예시 지문 채우기
+                  </button>
+                  <span id="passage-save-badge" class="status-badge status-badge--pending">작성 중</span>
+                </div>
+              </div>
+
+              <form id="passage-analysis-form">
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label class="field-label" for="career-select">진로 관심 분야</label>
+                    <select id="career-select" class="form-select">
+                      <option value="">관심 분야를 선택하세요</option>
+                      <option value="보건·의료 / 바이오">보건·의료 / 바이오</option>
+                      <option value="컴퓨터공학 / AI · 데이터">컴퓨터공학 / AI · 데이터</option>
+                      <option value="경영·경제 / 금융">경영·경제 / 금융</option>
+                      <option value="교육·심리 / 인문">교육·심리 / 인문</option>
+                      <option value="사회·법·행정 / 정책">사회·법·행정 / 정책</option>
+                      <option value="건축·환경 / 에너지 공학">건축·환경 / 에너지 공학</option>
+                      <option value="미디어·예술 / 콘텐츠">미디어·예술 / 콘텐츠</option>
+                      <option value="__custom__">직접 입력</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="passage-source">지문 출처</label>
+                    <input
+                      id="passage-source"
+                      type="text"
+                      class="form-control"
+                      placeholder="예: 2025학년도 수능 영어 23번 / 2024년 9월 모의평가 31번"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div id="career-custom-group" class="field-group" hidden>
+                  <label class="field-label" for="career-custom">직접 입력할 진로 분야</label>
+                  <input
+                    id="career-custom"
+                    type="text"
+                    class="form-control"
+                    placeholder="예: 항공우주공학, 스포츠의학, 국제개발협력"
+                  />
+                </div>
+
+                <!-- File Upload for Passage (Firebase Storage) -->
+                <div class="file-upload-box">
+                  <div class="file-upload-row">
+                    <div>
+                      <label class="field-label" for="passage-file-input">지문 원문 파일 업로드 (선택 · Firebase Storage 저장)</label>
+                      <span class="field-hint" style="display: block;">
+                        PDF, 텍스트(.txt), 문서 또는 이미지 파일을 업로드하면 Storage에 저장되고 파일 경로와 기본 정보가 Firestore에 기록됩니다. (.txt 파일은 아래 원문 칸에도 자동 입력됩니다.)
+                      </span>
+                    </div>
+                    <input
+                      id="passage-file-input"
+                      type="file"
+                      accept=".txt,.pdf,.doc,.docx,.hwp,.png,.jpg,.jpeg,.webp"
+                    />
+                  </div>
+                  <div id="uploaded-file-info" class="file-upload-meta" hidden>
+                    <span id="uploaded-file-name">선택된 파일 없음</span>
+                    <a id="uploaded-file-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Storage 파일 열기</a>
+                    <button id="clear-file-btn" type="button" class="btn btn-ghost btn-sm">파일 선택 취소</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="passage-text">지문 원문 (직접 입력 시 Firestore 저장)</label>
+                  <textarea
+                    id="passage-text"
+                    class="form-textarea is-passage"
+                    placeholder="수능 또는 모의평가 영어 지문 원문을 직접 붙여넣어 주세요. (파일만 업로드한 경우에도 핵심 문장이나 요약을 함께 적으면 Chatbot이 더 정확하게 도와줍니다.)"
+                  ></textarea>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label class="field-label" for="analysis-main-idea">주장 및 요지</label>
+                    <textarea
+                      id="analysis-main-idea"
+                      class="form-textarea"
+                      placeholder="글쓴이가 전달하고자 하는 핵심 주장이나 요지를 우리말로 정리해 보세요."
+                    ></textarea>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="analysis-details">세부 정보</label>
+                    <textarea
+                      id="analysis-details"
+                      class="form-textarea"
+                      placeholder="핵심 주장을 뒷받침하는 구체적 사례, 개념, 조건 등을 적어 보세요."
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label class="field-label" for="analysis-logic">논리적 관계</label>
+                    <textarea
+                      id="analysis-logic"
+                      class="form-textarea"
+                      placeholder="원인-결과, 대조(However), 문제-해결, 조건 등 문단·문장 간 논리 흐름을 정리하세요."
+                    ></textarea>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="analysis-evidence">근거 문장 또는 단락</label>
+                    <textarea
+                      id="analysis-evidence"
+                      class="form-textarea"
+                      placeholder="핵심 내용의 근거가 되는 영어 문장 또는 단락 위치를 기록하세요."
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="card-actions">
+                  <span class="field-hint">저장 시 지문(원문/파일)·출처·분석 내용이 Firestore(파일은 Storage)에 반영됩니다.</span>
+                  <button id="save-passage-btn" type="submit" class="btn btn-primary">
+                    지문 및 분석 내용 저장하기
+                  </button>
+                </div>
+                <div id="passage-toast" class="inline-toast" hidden></div>
+              </form>
+            </article>
+
+            <!-- Step 2: Chatbot Section -->
+            <article class="lab-card" aria-labelledby="chatbot-card-title">
+              <div class="lab-card-head">
+                <div>
+                  <span class="pill-badge pill-orange">2단계 · Chatbot 지문 탐구 (대화 횟수 무제한)</span>
+                  <h2 id="chatbot-card-title">AI 학습 튜터와 대화하며 지문 핵심 찾기</h2>
+                  <p>
+                    첫 대화 메시지를 보낸 시점부터 ‘Chatbot과의 대화 끝내기’를 누를 때까지의 대화 시간이 자동으로 기록됩니다.
+                  </p>
+                </div>
+                <div class="timing-pill-row">
+                  <span id="chat-turn-badge" class="status-badge status-badge--pending">대화 0회</span>
+                  <span id="chat-duration-badge" class="status-badge status-badge--pending">대화 시간 0초</span>
+                </div>
+              </div>
+
+              <div id="chatbot-locked" class="locked-notice">
+                <strong>OpenAI API Key 확인이 필요합니다</strong>
+                상단의 <em>OpenAI API Key 연결</em> 영역에서 API Key를 확인하면 Chatbot 대화 창이 열립니다.
+              </div>
+
+              <div id="chatbot-panel" hidden>
+                <div id="chat-need-passage" class="locked-notice" style="margin-bottom: 14px;">
+                  <strong>먼저 1단계에서 지문을 저장해 주세요</strong>
+                  지문 원문과 출처를 저장하면 등록한 지문에 맞춘 질문 중심 대화를 시작할 수 있습니다.
+                </div>
+
+                <div id="chat-shell" class="chat-shell" hidden>
+                  <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+                  <form id="chat-form" class="chat-composer">
+                    <input
+                      id="chat-input"
+                      type="text"
+                      class="form-control"
+                      placeholder="지문에 대한 내 생각이나 질문을 자유롭게 입력해 보세요 (대화 횟수 제한 없음)"
+                      autocomplete="off"
+                    />
+                    <button id="send-chat-btn" type="submit" class="btn btn-primary btn-sm">보내기</button>
+                  </form>
+                </div>
+
+                <div class="card-actions">
+                  <span class="field-hint">충분히 대화를 나눈 뒤 아래 버튼을 누르면 서술형 문항과 예시 답안 작성 화면이 나타납니다.</span>
+                  <div class="action-group">
+                    <button id="reset-chat-btn" type="button" class="btn btn-ghost btn-sm" hidden>
+                      대화 새로 시작
+                    </button>
+                    <button id="finish-chat-btn" type="button" class="btn btn-teacher">
+                      Chatbot과의 대화 끝내기
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Step 3: Constructed-Response Authoring (Shown after 'Chatbot과의 대화 끝내기') -->
+            <article id="item-authoring-card" class="lab-card" aria-labelledby="authoring-card-title" hidden>
+              <div class="lab-card-head">
+                <div>
+                  <span class="pill-badge pill-sage">3단계 · 서술형 문항 및 예시 답안 제작</span>
+                  <h2 id="authoring-card-title">지문 근거 기반 서술형 문항 출제하기</h2>
+                  <p>
+                    문항 유형을 선택하고 질문·예시 답안·지문 근거를 작성한 뒤 <strong>문항 답안 검토 요청</strong>을 누르면 형성 피드백과 함께 모든 활동 기록이 Firestore에 저장됩니다.
+                  </p>
+                </div>
+                <div class="action-group">
+                  <button id="reopen-chat-btn" type="button" class="btn btn-ghost btn-sm">
+                    Chatbot 다시 보기
+                  </button>
+                  <span id="authoring-duration-badge" class="status-badge status-badge--pending">작성 시간 0초</span>
+                  <span id="author-submit-badge" class="status-badge status-badge--pending">출제 작성 중</span>
+                </div>
+              </div>
+
+              <form id="authoring-form">
+                <div class="field-group">
+                  <label class="field-label" for="question-type">문항 유형</label>
+                  <select id="question-type" class="form-select" required>
+                    <option value="">문항 유형을 선택하세요</option>
+                    <option value="핵심 주장·요지 서술형">핵심 주장·요지 서술형</option>
+                    <option value="세부 정보·조건 파악 서술형">세부 정보·조건 파악 서술형</option>
+                    <option value="논리적 관계·인과 분석 서술형">논리적 관계·인과 분석 서술형</option>
+                    <option value="요약문 완성·주제 서술형">요약문 완성·주제 서술형</option>
+                    <option value="지문 근거 기반 추론·적용 서술형">지문 근거 기반 추론·적용 서술형</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="question-prompt">서술형 질문</label>
+                  <textarea
+                    id="question-prompt"
+                    class="form-textarea"
+                    placeholder="학생이 지문의 핵심 내용과 근거를 연결해 답할 수 있도록 서술형 문항 질문을 작성하세요."
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label class="field-label" for="sample-answer">예시 답안</label>
+                    <textarea
+                      id="sample-answer"
+                      class="form-textarea"
+                      placeholder="질문에 대해 기대하는 핵심 요소가 모두 담긴 예시 답안을 작성하세요."
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="item-evidence">지문 근거</label>
+                    <textarea
+                      id="item-evidence"
+                      class="form-textarea"
+                      placeholder="예시 답안의 근거가 되는 지문 내 영어 문장이나 핵심 어구를 입력하세요."
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="card-actions">
+                  <div class="action-group">
+                    <button id="save-author-draft-btn" type="button" class="btn btn-ghost btn-sm">
+                      수정 이력 남기기 (임시 저장)
+                    </button>
+                    <button id="request-author-review-btn" type="button" class="btn btn-teacher" hidden>
+                      문항 답안 검토 요청
+                    </button>
+                  </div>
+
+                  <button id="submit-author-item-btn" type="submit" class="btn btn-primary">
+                    문항 최종 제출 (Firestore 저장)
+                  </button>
+                </div>
+              </form>
+
+              <div id="author-feedback-panel" class="feedback-panel" hidden>
+                <div class="feedback-panel-head">
+                  <h3>출제 단계 AI 형성 피드백</h3>
+                  <span class="pill-badge pill-orange">점수 미부여 · 명확성/근거/핵심요소 점검</span>
+                </div>
+                <p id="author-feedback-body" class="feedback-body"></p>
+              </div>
+
+              <div id="author-submit-toast" class="inline-toast" hidden></div>
+            </article>
+          </section>
+
+          <!-- TAB 2: Peer Solving & Supplementing -->
+          <section id="panel-solving" class="lab-stack" role="tabpanel" aria-labelledby="tab-solving" hidden>
+            <article class="lab-card" aria-labelledby="peer-solving-title">
+              <div class="lab-card-head">
+                <div>
+                  <span class="pill-badge pill-sage">4단계 · 학우 문항 풀이 및 답안 보완</span>
+                  <h2 id="peer-solving-title">학우의 서술형 문항 풀고 근거 보완하기</h2>
+                  <p>
+                    교사가 공개 승인한 학우 문항(또는 샘플 문항)을 풀고 답안과 근거를 제출하면 풀이 단계 형성 피드백이 제공되며, 풀이 기록이 Firestore에 저장됩니다.
+                  </p>
+                </div>
+                <span id="solve-status-badge" class="status-badge status-badge--pending">풀이 전</span>
+              </div>
+
+              <div id="peer-selector" class="peer-selector" role="group" aria-label="학우 문항 선택"></div>
+
+              <div id="peer-item-view">
+                <div class="eyebrow-row" style="margin-bottom: 10px;">
+                  <span id="peer-career-badge" class="pill-badge pill-sage"></span>
+                  <span id="peer-source-badge" class="pill-badge pill-orange"></span>
+                </div>
+
+                <div id="peer-passage-box" class="passage-box"></div>
+
+                <div class="question-callout">
+                  <strong>출제된 서술형 질문</strong>
+                  <div id="peer-question-text"></div>
+                </div>
+
+                <form id="solve-initial-form">
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="solve-answer">내 풀이 답안</label>
+                      <textarea
+                        id="solve-answer"
+                        class="form-textarea"
+                        placeholder="질문에 대한 나의 답안을 우리말로 작성해 보세요."
+                        required
+                      ></textarea>
+                    </div>
+
+                    <div class="field-group">
+                      <label class="field-label" for="solve-evidence">내가 찾은 지문 근거</label>
+                      <textarea
+                        id="solve-evidence"
+                        class="form-textarea"
+                        placeholder="답안의 근거가 되는 지문 문장 또는 핵심 어구를 적어 보세요."
+                        required
+                      ></textarea>
+                    </div>
+                  </div>
+
+                  <div class="card-actions">
+                    <span class="field-hint">제출 시 내 답안·근거·풀이 피드백이 Firestore에 저장됩니다.</span>
+                    <button id="submit-solve-initial-btn" type="submit" class="btn btn-primary">
+                      풀이 답안 제출
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Revealed after submitting initial solve -->
+                <div id="solve-post-submit" hidden>
+                  <div id="solve-feedback-locked" class="locked-notice" style="margin-top: 18px;" hidden>
+                    <strong>풀이 단계 AI 형성 피드백을 보려면 API Key를 확인해 주세요</strong>
+                    상단에서 OpenAI API Key를 확인하면 내 답안의 핵심 내용 포함 여부와 근거 보완 안내를 받을 수 있습니다.
+                  </div>
+
+                  <div id="solve-feedback-panel" class="feedback-panel is-solving" hidden>
+                    <div class="feedback-panel-head">
+                      <h3>풀이 단계 AI 형성 피드백</h3>
+                      <div class="action-group">
+                        <span class="pill-badge pill-sage">점수 미부여 · 핵심내용/근거 보완 안내</span>
+                        <button id="retry-solve-feedback-btn" type="button" class="btn btn-ghost btn-sm">
+                          피드백 다시 요청
+                        </button>
+                      </div>
+                    </div>
+                    <p id="solve-feedback-body" class="feedback-body"></p>
+                  </div>
+
+                  <div class="reference-box">
+                    <h3>출제자의 예시 답안 핵심 내용 &amp; 지문 근거 참고</h3>
+                    <p><strong>예시 답안:</strong> <span id="peer-sample-answer"></span></p>
+                    <p><strong>지문 근거:</strong> <span id="peer-sample-evidence"></span></p>
+                  </div>
+
+                  <form id="solve-revise-form" style="margin-top: 20px;">
+                    <div class="form-grid-2">
+                      <div class="field-group">
+                        <label class="field-label" for="solve-revised-answer">보완한 풀이 답안</label>
+                        <textarea
+                          id="solve-revised-answer"
+                          class="form-textarea"
+                          placeholder="예시 답안의 핵심 내용과 피드백을 참고해 내 답안을 보완해 보세요."
+                          required
+                        ></textarea>
+                      </div>
+
+                      <div class="field-group">
+                        <label class="field-label" for="solve-revised-evidence">보완한 지문 근거</label>
+                        <textarea
+                          id="solve-revised-evidence"
+                          class="form-textarea"
+                          placeholder="누락되었던 근거 문장이나 연결 설명을 추가해 보세요."
+                          required
+                        ></textarea>
+                      </div>
+                    </div>
+
+                    <div class="card-actions">
+                      <span class="field-hint">보완된 풀이 답안도 수정 이력과 함께 Firestore에 저장됩니다.</span>
+                      <button id="submit-solve-final-btn" type="submit" class="btn btn-teacher">
+                        보완 답안 제출 (Firestore 저장)
+                      </button>
+                    </div>
+                  </form>
+
+                  <div id="solve-final-toast" class="inline-toast" hidden></div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- TAB 3: Learning Reflection -->
+          <section id="panel-reflection" class="lab-stack" role="tabpanel" aria-labelledby="tab-reflection" hidden>
+            <article class="lab-card" aria-labelledby="reflection-title">
+              <div class="lab-card-head">
+                <div>
+                  <span class="pill-badge pill-orange">5단계 · 학습 과정 성찰</span>
+                  <h2 id="reflection-title">초안·수정본·피드백을 비교하며 배움 정리하기</h2>
+                  <p>내가 만든 문항과 학우 문항 풀이에서의 변화, 수정 이력 및 소요 시간을 비교하고 성찰을 저장합니다.</p>
+                </div>
+                <span id="reflection-status-badge" class="status-badge status-badge--pending">성찰 작성 전</span>
+              </div>
+
+              <div class="compare-grid">
+                <div class="compare-box">
+                  <h3>내 서술형 문항 · 초안 vs 수정본</h3>
+                  <p><strong>문항 유형:</strong> <span id="reflect-q-type">미선택</span></p>
+                  <p><strong>초안 질문:</strong> <span id="reflect-draft-q">아직 저장된 초안이 없습니다.</span></p>
+                  <p><strong>현재(수정본) 질문:</strong> <span id="reflect-rev-q">아직 작성된 문항이 없습니다.</span></p>
+                  <p><strong>출제 피드백 요약:</strong> <span id="reflect-author-fb">아직 검토 요청 전입니다.</span></p>
+                </div>
+
+                <div class="compare-box">
+                  <h3>학우 문항 풀이 &amp; 활동 시간 기록</h3>
+                  <p><strong>선택한 학우 문항:</strong> <span id="reflect-peer-title">아직 풀이한 문항이 없습니다.</span></p>
+                  <p><strong>초기 답안:</strong> <span id="reflect-solve-init">제출 전입니다.</span></p>
+                  <p><strong>보완 답안:</strong> <span id="reflect-solve-rev">보완 전입니다.</span></p>
+                  <p><strong>시간 기록:</strong> <span id="reflect-timings">챗봇 대화 0초 · 문항 작성 0초</span></p>
+                </div>
+              </div>
+
+              <div class="stub-info-box">
+                <h2>문항 및 답안 수정 이력</h2>
+                <ul id="reflect-history-list" class="history-list">
+                  <li>아직 기록된 수정 이력이 없습니다.</li>
+                </ul>
+              </div>
+
+              <form id="reflection-form">
+                <div class="field-group">
+                  <label class="field-label" for="reflection-authoring">
+                    1. 문항을 직접 만들고 피드백을 반영해 수정하면서 알게 된 점은 무엇인가요?
+                  </label>
+                  <textarea
+                    id="reflection-authoring"
+                    class="form-textarea"
+                    placeholder="질문 표현이나 지문 근거 연결을 어떻게 고쳤는지 구체적으로 적어 보세요."
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="reflection-solving">
+                    2. 학우의 문항을 풀고 예시 답안·피드백을 참고해 내 답안을 보완하며 느낀 점은 무엇인가요?
+                  </label>
+                  <textarea
+                    id="reflection-solving"
+                    class="form-textarea"
+                    placeholder="처음 답안에서 부족했던 핵심 내용이나 근거를 어떻게 채웠는지 정리해 보세요."
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="reflection-career">
+                    3. 단원 4. Deliver Your Voice와 나의 진로 관심 분야를 연결해 한 줄로 소감을 남겨 보세요.
+                  </label>
+                  <textarea
+                    id="reflection-career"
+                    class="form-textarea"
+                    placeholder="지문을 읽고 질문을 만들며 진로에 대해 새롭게 생각한 점을 적어 보세요."
+                  ></textarea>
+                </div>
+
+                <div class="card-actions">
+                  <span class="field-hint">성찰 기록은 Firestore에 저장되어 교사 모니터링 화면에서도 확인할 수 있습니다.</span>
+                  <button id="save-reflection-btn" type="submit" class="btn btn-primary">
+                    성찰 기록 저장 (Firestore 반영)
+                  </button>
+                </div>
+                <div id="reflection-toast" class="inline-toast" hidden></div>
+              </form>
+            </article>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>출제자 모드 ON! 진로 지문 서술형 문항 LAB · 4단계 Firebase 연동 완료</span>
+        <div class="footer-links">
+          <a href="./index.html">메인 화면</a>
+          <a href="./teacherMonitor.html">교사 화면</a>
+          <a href="./demo.html">체험 데모</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
