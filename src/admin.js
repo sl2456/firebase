@@ -7,6 +7,7 @@ import {
   subscribeAuthState,
 } from './firebaseConfig.js'
 import {
+  downloadPassageFile,
   deleteStudentActivity,
   loadAllStudentLabs,
   saveStudentClass,
@@ -317,13 +318,19 @@ function renderPassage(lab) {
   const text = lab.passageText || ''
   const file = lab.passageFile
   if (text) appendText(passage, 'div', text)
-  if (file?.downloadUrl) {
+  if (file?.storagePath) {
     const link = document.createElement('a')
-    link.href = file.downloadUrl
-    link.target = '_blank'
-    link.rel = 'noreferrer'
-    link.textContent = `첨부 파일 열기: ${file.name || '지문 파일'}`
+    link.href = '#'
+    link.textContent = `첨부 파일 다운로드: ${file.name || '지문 파일'}`
     link.className = 'passage-file-link'
+    link.addEventListener('click', async (event) => {
+      event.preventDefault()
+      try {
+        await downloadPassageFile(file.storagePath, file.name)
+      } catch (error) {
+        showToast(`파일을 열지 못했습니다: ${error.message}`, true)
+      }
+    })
     passage.append(link)
   }
   if (!text && !file) passage.textContent = '저장된 지문이 없습니다.'
@@ -370,6 +377,24 @@ async function loadActivities() {
   renderActivityList()
   try {
     state.labs = await loadAllStudentLabs()
+    const legacyApprovals = state.labs.filter((lab) =>
+      lab.statuses?.teacherReviewStatus === 'approved' &&
+      !lab.sharedPeerItemId &&
+      lab.passageText &&
+      lab.authoredItem?.question
+    )
+    for (const lab of legacyApprovals) {
+      try {
+        lab.sharedPeerItemId = await saveTeacherReview(
+          lab.uid || lab.id,
+          lab.authoredItem?.teacherFeedback || '',
+          'approved',
+          lab
+        )
+      } catch (error) {
+        showToast(`기존 승인 문항 공개 자료를 갱신하지 못했습니다: ${error.message}`, true)
+      }
+    }
     state.activities = buildActivities(state.labs)
     renderClassOptions()
     renderDateOptions()
@@ -417,10 +442,15 @@ function setupControls() {
     try {
       const feedback = $('teacher-feedback').value.trim()
       const status = $('teacher-review-status').value
-      await saveTeacherReview(activity.lab.uid || activity.lab.id, feedback, status)
+      const sharedId = await saveTeacherReview(activity.lab.uid || activity.lab.id, feedback, status, activity.lab)
       activity.lab.authoredItem = { ...activity.lab.authoredItem, teacherFeedback: feedback }
       activity.lab.statuses = { ...activity.lab.statuses, teacherReviewStatus: status }
       activity.lab.teacherReviewUpdatedAt = new Date().toISOString()
+      if (status === 'approved') {
+        activity.lab.sharedPeerItemId = sharedId
+      } else {
+        delete activity.lab.sharedPeerItemId
+      }
       $('review-save-message').textContent = '검토 내용이 저장되었습니다.'
       renderActivityList()
       showToast('교사 피드백과 검토 상태를 저장했습니다.')

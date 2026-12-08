@@ -20,6 +20,7 @@ import {
 } from './prompts.js'
 import { SAMPLE_CAREER_PASSAGE, SAMPLE_PEER_ITEMS } from './samplePeerData.js'
 import {
+  downloadPassageFile,
   loadApprovedPeerItems,
   loadStudentLab,
   saveStudentLab,
@@ -578,11 +579,15 @@ function renderUploadedFileInfo() {
     infoBox.hidden = false
     const kb = Math.max(1, Math.round((state.passageFile.size || 0) / 1024))
     nameEl.textContent = `Storage 저장 완료: ${state.passageFile.name} (${kb} KB) · 경로: ${state.passageFile.storagePath}`
-    if (state.passageFile.downloadUrl) {
-      linkEl.href = state.passageFile.downloadUrl
-      linkEl.hidden = false
-    } else {
-      linkEl.hidden = true
+    linkEl.href = '#'
+    linkEl.hidden = !state.passageFile.storagePath
+    linkEl.onclick = async (event) => {
+      event.preventDefault()
+      try {
+        await downloadPassageFile(state.passageFile.storagePath, state.passageFile.name)
+      } catch (error) {
+        showToast($('passage-toast'), `파일을 열지 못했습니다: ${error.message}`, true)
+      }
     }
     return
   }

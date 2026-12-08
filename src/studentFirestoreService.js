@@ -1,19 +1,37 @@
 import {
   collection,
   arrayUnion,
+  deleteField,
   doc,
   getDoc,
   getDocs,
-  query,
   serverTimestamp,
   setDoc,
   updateDoc,
-  where,
+  writeBatch,
 } from 'firebase/firestore'
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
+import { getBlob, ref, uploadBytes } from 'firebase/storage'
 import { db, isFirebaseConfigured, storage } from './firebaseConfig.js'
 
 const COLLECTION_NAME = 'studentLabs'
+const SHARED_COLLECTION_NAME = 'sharedPeerItems'
+
+function getShareableContent(data = {}) {
+  return {
+    studentName: data.studentName || '',
+    careerField: data.careerField || '',
+    passageSource: data.passageSource || '',
+    passageText: data.passageText || '',
+    questionType: data.authoredItem?.questionType || '',
+    question: data.authoredItem?.question || '',
+    sampleAnswer: data.authoredItem?.sampleAnswer || '',
+    evidence: data.authoredItem?.evidence || '',
+  }
+}
+
+function hasShareableContentChanged(previous, next) {
+  return JSON.stringify(getShareableContent(previous)) !== JSON.stringify(getShareableContent(next))
+}
 
 function sanitizeFileName(name) {
   return (name || 'passage')
@@ -40,16 +58,29 @@ export async function uploadPassageFile(uid, file) {
   await uploadBytes(fileRef, file, {
     contentType: file.type || 'application/octet-stream',
   })
-  const downloadUrl = await getDownloadURL(fileRef)
-
   return {
     name: file.name,
     size: file.size,
     contentType: file.type || 'application/octet-stream',
     storagePath,
-    downloadUrl,
     uploadedAt: new Date(timestamp).toISOString(),
   }
+}
+
+/** Downloads a passage through Firebase Storage rules using the current user's auth token. */
+export async function downloadPassageFile(storagePath, fileName = 'passage') {
+  if (!isFirebaseConfigured() || !storage || !storagePath) {
+    throw new Error('Firebase Storage 파일 경로를 확인할 수 없습니다.')
+  }
+  const blob = await getBlob(ref(storage, storagePath))
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = objectUrl
+  link.download = fileName || 'passage'
+  document.body.append(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
 }
 
 /**
@@ -73,15 +104,41 @@ export async function saveStudentLab(uid, payload) {
   }
 
   const docRef = doc(db, COLLECTION_NAME, uid)
-  await setDoc(
-    docRef,
-    {
-      ...payload,
-      uid,
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true }
+  const existingSnap = await getDoc(docRef)
+  const existing = existingSnap.exists() ? existingSnap.data() : null
+  const previousReviewStatus = existing?.statuses?.teacherReviewStatus || 'pending'
+  const revokeApproval = Boolean(
+    existing &&
+    previousReviewStatus === 'approved' &&
+    hasShareableContentChanged(existing, payload)
   )
+  const nextReviewStatus = revokeApproval ? 'pending' : previousReviewStatus
+  const nextPayload = {
+    ...payload,
+    statuses: {
+      ...payload.statuses,
+      teacherReviewStatus: nextReviewStatus,
+    },
+    uid,
+    updatedAt: serverTimestamp(),
+    ...(revokeApproval ? { sharedPeerItemId: deleteField() } : {}),
+  }
+  if (nextPayload.passageFile?.downloadUrl) {
+    nextPayload.passageFile = {
+      ...nextPayload.passageFile,
+      downloadUrl: deleteField(),
+    }
+  }
+
+  if (revokeApproval && existing.sharedPeerItemId) {
+    const batch = writeBatch(db)
+    batch.set(docRef, nextPayload, { merge: true })
+    batch.delete(doc(db, SHARED_COLLECTION_NAME, existing.sharedPeerItemId))
+    await batch.commit()
+    return
+  }
+
+  await setDoc(docRef, nextPayload, { merge: true })
 }
 
 /** Loads the student activity documents for the teacher dashboard. */
@@ -92,15 +149,46 @@ export async function loadAllStudentLabs() {
 }
 
 /** Saves teacher feedback and the review decision on a student's lab document. */
-export async function saveTeacherReview(uid, feedback, reviewStatus) {
+export async function saveTeacherReview(uid, feedback, reviewStatus, lab) {
   if (!isFirebaseConfigured() || !db) {
     throw new Error('Firebase Firestore가 설정되지 않았습니다.')
   }
-  await updateDoc(doc(db, COLLECTION_NAME, uid), {
+  const labRef = doc(db, COLLECTION_NAME, uid)
+  const batch = writeBatch(db)
+  const labUpdates = {
     'authoredItem.teacherFeedback': feedback,
     'statuses.teacherReviewStatus': reviewStatus,
     teacherReviewUpdatedAt: new Date().toISOString(),
-  })
+  }
+  let sharedId = null
+
+  if (reviewStatus === 'approved') {
+    if (!lab?.passageText || !lab?.authoredItem?.question) {
+      throw new Error('지문 원문과 학생 문항이 저장된 기록만 공개 승인할 수 있습니다.')
+    }
+    sharedId = lab.sharedPeerItemId || doc(collection(db, SHARED_COLLECTION_NAME)).id
+    const sharedRef = doc(db, SHARED_COLLECTION_NAME, sharedId)
+    const studentName = lab.studentName || '학생'
+    labUpdates.sharedPeerItemId = sharedId
+    batch.set(sharedRef, {
+      authorLabel: `${studentName} (학급 공유 문항)`,
+      careerField: lab.careerField || '진로 분야',
+      source: lab.passageSource || '출처 미입력',
+      passage: lab.passageText,
+      questionType: lab.authoredItem.questionType || '서술형 문항',
+      question: lab.authoredItem.question,
+      sampleAnswer: lab.authoredItem.sampleAnswer || '',
+      evidence: lab.authoredItem.evidence || '',
+      isFirestoreApproved: true,
+    })
+  } else if (lab?.sharedPeerItemId) {
+    labUpdates.sharedPeerItemId = deleteField()
+    batch.delete(doc(db, SHARED_COLLECTION_NAME, lab.sharedPeerItemId))
+  }
+
+  batch.update(labRef, labUpdates)
+  await batch.commit()
+  return sharedId
 }
 
 /** Stores the teacher-assigned class label on a student activity document. */
@@ -129,29 +217,29 @@ export async function loadApprovedPeerItems(currentUid) {
   if (!isFirebaseConfigured() || !db) return []
 
   try {
-    const q = query(
-      collection(db, COLLECTION_NAME),
-      where('statuses.teacherReviewStatus', '==', 'approved')
-    )
-    const snapshot = await getDocs(q)
+    const [ownLab, snapshot] = await Promise.all([
+      getDoc(doc(db, COLLECTION_NAME, currentUid)),
+      getDocs(collection(db, SHARED_COLLECTION_NAME)),
+    ])
+    const ownSharedId = ownLab.exists() ? ownLab.data()?.sharedPeerItemId : null
     const items = []
 
     snapshot.forEach((docSnap) => {
       const data = docSnap.data()
-      if (data?.uid === currentUid) return
-      if (!data?.authoredItem?.question || !data?.passageText) return
+      if (docSnap.id === ownSharedId) return
+      if (!data?.question || !data?.passage) return
 
       items.push({
         id: `fs-${docSnap.id}`,
-        authorLabel: data.studentName ? `${data.studentName} (학급 공유 문항)` : '학급 공유 문항',
+        authorLabel: data.authorLabel || '학급 공유 문항',
         careerField: data.careerField || '진로 분야',
-        source: data.passageSource || '출처 미입력',
-        passage: data.passageText,
-        questionType: data.authoredItem.questionType || '서술형 문항',
-        question: data.authoredItem.question,
-        sampleAnswer: data.authoredItem.sampleAnswer || '',
-        evidence: data.authoredItem.evidence || '',
-        isFirestoreApproved: true,
+        source: data.source || '출처 미입력',
+        passage: data.passage,
+        questionType: data.questionType || '서술형 문항',
+        question: data.question,
+        sampleAnswer: data.sampleAnswer || '',
+        evidence: data.evidence || '',
+        isFirestoreApproved: Boolean(data.isFirestoreApproved),
       })
     })
 
