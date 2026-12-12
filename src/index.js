@@ -35,8 +35,9 @@ function updateAccessByAuth(user) {
   $('hero-teacher-btn').hidden = !isAdmin
   $('nav-student').hidden = !isSignedIn
   $('nav-teacher').hidden = !isAdmin
-  $('role-student-btn').hidden = !isSignedIn
-  $('role-teacher-btn').hidden = !isAdmin
+  // Keep the role cards available as entry points; each destination handles its own access gate.
+  $('role-student-btn').hidden = false
+  $('role-teacher-btn').hidden = false
   $('role-student-locked').hidden = isSignedIn
   $('role-teacher-locked').hidden = isAdmin
   $('role-teacher-locked').textContent = isSignedIn
