@@ -48,7 +48,6 @@ const state = {
   },
   chatMessages: [],
   isChatBusy: false,
-  authoringUnlocked: false,
   timings: {
     chatStartedAt: null,
     chatEndedAt: null,
@@ -328,14 +327,6 @@ function hydrateFromFirestore(data) {
       $('author-feedback-body').textContent = data.authoredItem.feedback
     }
 
-    if (
-      data.authoredItem.question ||
-      data.authoredItem.sampleAnswer ||
-      data.timings?.chatEndedAt
-    ) {
-      state.authoringUnlocked = true
-      $('item-authoring-card').hidden = false
-    }
   }
 
   if (data.peerSolves && typeof data.peerSolves === 'object') {
@@ -892,16 +883,13 @@ function initChatbotSection() {
       state.timings.chatDurationSeconds = 0
     }
 
-    // Chatbot 대화 종료 후 문항 작성 시작 시각 기록
+    // 문항 작성 타이머가 아직 시작되지 않았으면 대화 종료 시각부터 기록
     if (!state.timings.authoringStartedAt) {
       state.timings.authoringStartedAt = now
     }
     state.statuses.chatStatus = 'completed'
-    state.authoringUnlocked = true
-
     syncTimingBadges()
     const authoringCard = $('item-authoring-card')
-    authoringCard.hidden = false
     authoringCard.scrollIntoView({ behavior: 'smooth', block: 'start' })
   })
 
@@ -951,6 +939,13 @@ function initAuthoringSection() {
   const feedbackPanel = $('author-feedback-panel')
   const feedbackBody = $('author-feedback-body')
   const toastEl = $('author-submit-toast')
+
+  form.addEventListener('input', () => {
+    if (!state.timings.authoringStartedAt) {
+      state.timings.authoringStartedAt = Date.now()
+    }
+    syncTimingBadges()
+  })
 
   saveDraftBtn.addEventListener('click', () => {
     const current = updateDraftAndRevision('authoring_draft_saved', '서술형 문항 초안/수정본 기록')

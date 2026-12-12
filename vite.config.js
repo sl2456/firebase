@@ -13,6 +13,7 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         student: resolve(import.meta.dirname, 'student.html'),
         teacherMonitor: resolve(import.meta.dirname, 'teacherMonitor.html'),
+        demo: resolve(import.meta.dirname, 'demo.html'),
       },
     },
   },
