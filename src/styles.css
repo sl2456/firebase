@@ -814,11 +814,7 @@ button {
   color: var(--sage-700);
 }
 
-/* Stub / Placeholder Pages */
-.stub-wrapper {
-  padding: 56px 0 72px;
-}
-
+/* Student auth gate and reflection history */
 .stub-card {
   max-width: 780px;
   margin: 0 auto;
@@ -830,7 +826,7 @@ button {
 }
 
 .stub-card h1 {
-  margin: 12px 0 12px;
+  margin: 12px 0;
   font-size: clamp(24px, 3vw, 32px);
   font-weight: 800;
   letter-spacing: -0.02em;
