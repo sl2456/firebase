@@ -2614,10 +2614,154 @@
     (() => {
       const samplePassage = 'Instructors of physical activities often focus more on the activities themselves than on the participants who perform them. People may believe that training our bodies is unrelated to training our minds. However, participants’ minds determine their attitudes and level of effort toward physical development. In usual practice, instructors may just tell their participants to exercise regularly, warm up before exercising, or use a particular strategy. However, it is not sufficient for instructors to expect participants to blindly follow their directions in physical activities. Instructors must raise participants’ awareness of how these activities enhance their physical performance. For example, an instructor could explicitly explain how warming up before exercising improves their performances. If participants understand the principles of these activities, it enables them to gradually take fuller ownership of their own development.'
       const peerSamples = [
-        { id:'peer-ai-ethics', author:'학우 A (샘플 문항)', career:'컴퓨터공학 / AI 윤리', source:'학급 공유 샘플 · 2025학년도 대비 진로 지문', passage:`As autonomous recommendation systems increasingly shape what citizens read and purchase, transparency is often proposed as the primary safeguard against algorithmic bias. Yet simply publishing a model's source code rarely empowers ordinary users, because technical complexity turns openness into a mere formality. Meaningful accountability demands "interpretability in context"—explaining why a specific decision was made for an individual user and offering clear channels to contest automated outcomes. Without practical explainability, algorithmic transparency risks protecting platforms from criticism rather than protecting the public from unfairness.`, question:'필자가 단순한 소스 코드 공개(단순 투명성)만으로는 알고리즘 편향을 막기 어렵다고 보는 이유와, 대신 요구하는 핵심 조건 두 가지를 지문 근거를 바탕으로 우리말로 서술하시오.', answer:'기술적 복잡성 때문에 일반 사용자에게는 소스 코드 공개가 형식적인 절차에 그치기 때문이다. 따라서 필자는 개별 사용자에게 특정 결정이 내려진 이유를 설명하는 맥락 속 해석 가능성과, 자동화된 결과를 이의 제기할 수 있는 명확한 경로 제공이 필요하다고 본다.', evidence:'because technical complexity turns openness into a mere formality / explaining why a specific decision was made for an individual user and offering clear channels to contest automated outcomes' },
-        { id:'peer-urban-design', author:'학우 B (샘플 문항)', career:'건축·도시공학 / 환경', source:'학급 공유 샘플 · 진로 연계 영어 독해', passage:`Many cities invest heavily in planting street trees to lower summer temperatures and reduce energy demand. While tree canopies undeniably cool shaded pavements, poorly planned planting along narrow streets with heavy traffic can trap vehicle exhaust beneath the leaves, temporarily worsening air quality at pedestrian height. Urban ecologists therefore emphasize that green infrastructure must be designed alongside airflow modeling and traffic management rather than treated as an isolated cosmetic upgrade.`, question:'도심 가로수 조성이 보행자 높이의 대기질에 예상치 못한 부작용을 일으킬 수 있는 조건을 밝히고, 도시 생태학자들이 제안하는 설계 방향을 지문에 근거하여 서술하시오.', answer:'교통량이 많은 좁은 도로에 가로수를 무계획적으로 심으면 나뭇잎 아래에 차량 배기가스가 갇혀 보행자 높이의 대기질이 일시적으로 나빠질 수 있다. 이에 도시 생태학자들은 녹지 기반 시설을 단순한 미관 개선이 아니라 공기 흐름 모델링 및 교통 관리와 함께 설계해야 한다고 강조한다.', evidence:'poorly planned planting along narrow streets with heavy traffic can trap vehicle exhaust beneath the leaves / green infrastructure must be designed alongside airflow modeling and traffic management' }
-      ];
-      const $=id=>document.getElementById(id); let chatCount=0, chatStart=0, authorStart=0, revisionCount=0, selected=peerSamples[0], toastTimer;
+  {
+    id: 'peer-pharma-ai',
+    author: '학우 샘플 1',
+    career: '보건·의료 / 제약·바이오',
+    source: '2027학년도 대학수학능력시험 6월 모의평가',
+    passage: `In the pharmaceutical industry, algorithms are being employed to find treatments and drugs for rare diseases that to date haven’t received much attention. The hard truth has always been that pharma devotes more research and development resources to diseases that affect the rich. The definition of rare has too often been associated with poor ― that is, even if a disease is quite prevalent in a population that cannot afford to pay for it (for example, people living in the developing world), the disease has been neglected compared to First World illnesses. By lowering the cost of data collection, mining, and analysis in drug development and clinical trials, AI can help offset imbalances in the pharmaceutical industry that direct attention to diseases that “pay,” whether because the disease is more common or because it is prevalent among demographics that can pay more. We see the democratizing power of AI to broaden the attention of the medical and research communities to find cures to traditionally neglected health issues and among traditionally neglected populations.`,
+    question:
+      'Explain how AI can reduce research imbalances in the pharmaceutical industry, focusing on data-processing costs and the diseases and populations that receive research attention.',
+    answer:
+      'AI는 신약 개발과 임상시험에서 데이터 수집·마이닝·분석 비용을 낮춰, 수익성이 높은 질병에 집중되던 연구 관심을 전통적으로 소외된 질병과 인구 집단으로 넓힐 수 있다.',
+    evidence:
+      'By lowering the cost of data collection, mining, and analysis in drug development and clinical trials, AI can help offset imbalances ... to broaden the attention of the medical and research communities.',
+  },
+  {
+    id: 'peer-performing-arts',
+    author: '학우 샘플 2',
+    career: '미디어·예술 / 공연예술',
+    source: '2026학년도 대학수학능력시험',
+    passage: `In modern societies, the performing arts form a distinct category of public entertainment in opposition to the mass distribution through the media of expertly staged performances which have been recorded and edited. By contrast, theater, ballet, circus, concert, rodeo, storytelling, etc., unfold their signs in real space and time, and engage audiences who respond cognitively and emotionally on the spot. Performers and audiences are involved in shared enjoyment. But sometimes frustration occurs within the boundaries of such ritualistic events. In industrialized and computerized cultures, the performing arts become economically unstable because the institutions which sustain them increasingly depend on public and corporate funding. However, they retain their power of fascination for large, if not massive audiences, who prize the experiential, risk-loaded and one-time event quality they afford. In traditional and local cultures, performances still survive and provide their audiences with a unique fulfillment in smaller scale, economically sustainable institutional settings.`,
+    question:
+      'According to the passage, why are the performing arts economically unstable in industrialized and computerized societies, and what qualities continue to attract audiences?',
+    answer:
+      '공연예술을 유지하는 기관이 공공 및 기업의 지원에 점점 더 의존하기 때문에 경제적으로 불안정해진다. 그럼에도 관객은 실제 공간과 시간에서 벌어지는 경험적이고 위험을 감수하며 한 번뿐인 공연의 특성을 가치 있게 여기므로 공연예술은 계속 매력을 지닌다.',
+    evidence:
+      'the institutions which sustain them increasingly depend on public and corporate funding / audiences ... prize the experiential, risk-loaded and one-time event quality they afford.',
+  },
+  {
+    id: 'peer-virtual-education',
+    author: '가상 샘플 1',
+    career: '교육·심리 / 교육공학',
+    source: '가상 진로 지문 샘플 · 교육공학',
+    passage: `Digital learning platforms can record how students respond to practice questions, but a large record of clicks does not automatically explain what a learner understands. When teachers use the data to identify recurring errors and provide timely, specific guidance, students can revise their strategies before misconceptions become habits. Learning analytics is most useful when it supports a teacher’s judgment and gives students a clear next step, rather than reducing learning to a single score.`,
+    question: 'Explain when learning analytics can improve student learning and why it should not replace teachers’ judgment.',
+    answer: 'Learning analytics helps when teachers use patterns in students’ errors to give timely, specific guidance and a clear next step. It should support, rather than replace, teachers’ judgment because click records alone cannot show what a student truly understands.',
+    evidence: '“identify recurring errors and provide timely, specific guidance” / “supports a teacher’s judgment”',
+  },
+  {
+    id: 'peer-virtual-renewable-energy',
+    author: '가상 샘플 2',
+    career: '건축·환경 / 에너지 공학',
+    source: '가상 진로 지문 샘플 · 에너지 공학',
+    passage: `Solar and wind power produce electricity without burning fuel, yet their output changes with the weather and time of day. A reliable low-carbon grid therefore needs more than additional generating capacity: storage, flexible demand, and connections between regions can help balance periods of surplus and shortage. Planning these systems together allows renewable energy to serve communities more consistently.`,
+    question: 'Why does a low-carbon electricity grid need storage, flexible demand, and regional connections in addition to renewable generation?',
+    answer: 'Solar and wind output varies with weather and time, so storage, flexible demand, and regional connections help balance surplus and shortages and make electricity supply more reliable.',
+    evidence: '“their output changes with the weather and time of day” / “help balance periods of surplus and shortage”',
+  },
+  {
+    id: 'peer-virtual-urban-design',
+    author: '가상 샘플 3',
+    career: '건축·환경 / 도시공학',
+    source: '가상 진로 지문 샘플 · 도시공학',
+    passage: `A shaded street can feel cooler in summer, but planting trees without considering the shape of a road may restrict airflow. In narrow streets with heavy traffic, this can keep exhaust close to pedestrians. Urban designers can gain the benefits of trees while reducing this risk by studying wind patterns and coordinating planting with traffic management.`,
+    question: 'Under what condition can street trees worsen air quality for pedestrians, and how can urban designers reduce this risk?',
+    answer: 'Trees planted along narrow, heavily trafficked streets can restrict airflow and trap exhaust near pedestrians. Designers can study wind patterns and coordinate tree placement with traffic management.',
+    evidence: '“In narrow streets with heavy traffic, this can keep exhaust close to pedestrians” / “studying wind patterns and coordinating planting with traffic management”',
+  },
+  {
+    id: 'peer-virtual-public-health',
+    author: '가상 샘플 4',
+    career: '보건·의료 / 공중보건',
+    source: '가상 진로 지문 샘플 · 공중보건',
+    passage: `Public health campaigns often share the same advice with everyone, even though people face different barriers to following it. A message about exercise, for example, may be less useful to someone who lacks a safe place to walk than to someone with access to parks. Health professionals can make guidance more effective by learning about local conditions and designing practical options with the communities they serve.`,
+    question: 'Why can identical public health advice be ineffective for some people, and what approach does the passage recommend?',
+    answer: 'People face different local barriers, so identical advice may not be practical for everyone. Health professionals should understand local conditions and work with communities to develop feasible options.',
+    evidence: '“people face different barriers to following it” / “designing practical options with the communities they serve”',
+  },
+  {
+    id: 'peer-virtual-psychology',
+    author: '가상 샘플 5',
+    career: '교육·심리 / 심리학',
+    source: '가상 진로 지문 샘플 · 심리학',
+    passage: `People often set ambitious goals but struggle to act on them when daily routines become busy. Behavioral researchers have found that linking a desired action to a specific cue can make follow-through easier: a person might decide to review vocabulary immediately after breakfast. This plan reduces the need to make the same decision repeatedly, although it works best when the cue and action are realistic.`,
+    question: 'How can linking an action to a specific cue help people follow through on a goal, and what condition makes this strategy more effective?',
+    answer: 'A specific cue reminds a person when to act and reduces repeated decision-making. The strategy is more effective when the cue and planned action are realistic.',
+    evidence: '“linking a desired action to a specific cue can make follow-through easier” / “works best when the cue and action are realistic”',
+  },
+  {
+    id: 'peer-virtual-economics',
+    author: '가상 샘플 6',
+    career: '경영·경제 / 행동경제학',
+    source: '가상 진로 지문 샘플 · 행동경제학',
+    passage: `A small change in how choices are presented can influence decisions without removing any options. For instance, placing reusable cups near a café entrance may make them easier to notice than disposable cups. Such design choices can encourage a behavior, but they do not guarantee it; people still need clear information and the freedom to choose differently.`,
+    question: 'How can the placement of reusable cups influence customer behavior, and what are the limits of this approach?',
+    answer: 'Making reusable cups more visible and convenient can encourage customers to choose them. However, this design does not guarantee the choice, so people still need information and freedom to decide.',
+    evidence: '“make them easier to notice than disposable cups” / “they do not guarantee it”',
+  },
+  {
+    id: 'peer-virtual-architecture',
+    author: '가상 샘플 7',
+    career: '건축·환경 / 건축학',
+    source: '가상 진로 지문 샘플 · 건축학',
+    passage: `When an old building no longer serves its original purpose, demolition is not the only option. Reusing its structure can preserve familiar places and avoid some of the material and energy costs of building from scratch. Successful adaptation still requires careful inspection, because a building’s new use must meet current safety needs and fit the surrounding community.`,
+    question: 'What are two potential benefits of adapting an old building, and what must designers assess before doing so?',
+    answer: 'Adapting a building can preserve a familiar place and reduce the material and energy costs of new construction. Designers must inspect whether it can meet current safety requirements and suit the community.',
+    evidence: '“preserve familiar places and avoid some of the material and energy costs” / “meet current safety needs and fit the surrounding community”',
+  },
+  {
+    id: 'peer-virtual-law',
+    author: '가상 샘플 8',
+    career: '사회·법·행정 / 법학',
+    source: '가상 진로 지문 샘플 · 법학',
+    passage: `Automated systems can help public agencies process applications more quickly, but speed alone does not make a decision fair. If applicants cannot learn why a system rejected their case or correct inaccurate information, errors may be difficult to challenge. Agencies should provide understandable explanations and a human review process so that efficiency does not weaken accountability.`,
+    question: 'Why is speed alone insufficient to make automated public decisions fair, and what safeguards does the passage propose?',
+    answer: 'A fast system can still make errors that applicants cannot identify or challenge. Agencies should explain decisions clearly and provide human review so applicants can correct information and contest outcomes.',
+    evidence: '“cannot learn why a system rejected their case or correct inaccurate information” / “understandable explanations and a human review process”',
+  },
+  {
+    id: 'peer-virtual-media',
+    author: '가상 샘플 9',
+    career: '미디어·예술 / 미디어 콘텐츠',
+    source: '가상 진로 지문 샘플 · 미디어 콘텐츠',
+    passage: `A photograph shared online may appear to document an event, yet its meaning can change when it is cropped or separated from its original date and location. Before reposting a striking image, readers can search for earlier versions and compare reports from independent sources. These checks do not remove every uncertainty, but they make it harder for misleading context to spread unnoticed.`,
+    question: 'How can cropping or removing context make an online photograph misleading, and what steps can readers take before sharing it?',
+    answer: 'Cropping or removing the date and location can change how viewers interpret an image. Readers should look for earlier versions and compare independent reports before reposting it.',
+    evidence: '“its meaning can change when it is cropped or separated from its original date and location” / “search for earlier versions and compare reports from independent sources”',
+  },
+  {
+    id: 'peer-virtual-agriculture',
+    author: '가상 샘플 10',
+    career: '보건·의료 / 생명과학·농업',
+    source: '가상 진로 지문 샘플 · 생명과학·농업',
+    passage: `Fields planted with a single crop can be efficient to manage, but relying on one variety may leave a harvest vulnerable to a disease or changing weather. Maintaining different crop varieties preserves traits that could help plants withstand future stresses. Farmers and researchers can protect this resource by growing diverse crops and storing seeds with accurate records of their origins.`,
+    question: 'Why can relying on a single crop variety put a harvest at risk, and how can farmers and researchers protect useful plant diversity?',
+    answer: 'A single variety may be vulnerable to disease or changing weather. Growing diverse crops and storing seeds with records of their origins helps preserve traits that may be useful in the future.',
+    evidence: '“relying on one variety may leave a harvest vulnerable to a disease or changing weather” / “growing diverse crops and storing seeds with accurate records of their origins”',
+  },
+  {
+    id: 'peer-virtual-data-science',
+    author: '가상 샘플 11',
+    career: '컴퓨터공학 / AI·데이터',
+    source: '가상 진로 지문 샘플 · AI·데이터',
+    passage: `A predictive model may perform well on the data used to build it but make poorer predictions for people whose experiences were rarely represented. Testing a model across different groups can reveal these gaps before a system is widely used. Developers should then improve the data and keep monitoring results, because fairness cannot be established through a single test alone.`,
+    question: 'Why might a predictive model perform poorly for some groups, and what ongoing steps can developers take to improve fairness?',
+    answer: 'Groups with few examples in the training data may be poorly represented, leading to weaker predictions. Developers should test performance across groups, improve the data, and continue monitoring results.',
+    evidence: '“people whose experiences were rarely represented” / “improve the data and keep monitoring results”',
+  },
+  {
+    id: 'peer-virtual-design',
+    author: '가상 샘플 12',
+    career: '미디어·예술 / 서비스 디자인',
+    source: '가상 진로 지문 샘플 · 서비스 디자인',
+    passage: `A public information website may contain accurate instructions and still be difficult to use. Long paragraphs, unfamiliar terms, and poor contrast can prevent visitors from finding the action they need. Designers can improve access by testing pages with people who have different needs and revising the layout based on where users hesitate or make mistakes.`,
+    question: 'Why can an accurate information website still be difficult to use, and how can designers improve its accessibility?',
+    answer: 'Unfamiliar language, dense text, or low contrast can prevent users from finding important actions. Designers should test the site with people who have different needs and revise it based on observed difficulties.',
+    evidence: '“Long paragraphs, unfamiliar terms, and poor contrast can prevent visitors from finding the action they need” / “testing pages with people who have different needs”',
+  },
+];
+            const $=id=>document.getElementById(id); let chatCount=0, chatStart=0, authorStart=0, revisionCount=0, selected=peerSamples[0], toastTimer;
       const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('is-visible'),2400)};
       const seconds=ms=>`${Math.max(0,Math.floor(ms/1000))}초`;
       const reflectHistory=(text)=>{const list=$('reflect-history-list');if(revisionCount===0)list.innerHTML='';revisionCount++;const li=document.createElement('li');li.textContent=`수정 ${revisionCount} · ${text}`;list.prepend(li)};
