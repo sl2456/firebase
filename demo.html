@@ -1,1968 +1,2642 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f4ee" />
-    <title>인터랙티브 데모 | 진로 지문 서술형 문항 LAB</title>
-    <style>
-:root {
-  /* Warm, calm palette for Grade 12 study environment */
-  --bg-cream: #faf7f2;
-  --bg-sand: #f2ece1;
-  --surface-paper: #fffdf9;
-  --surface-muted: #f6f2ea;
-
-  --ink-primary: #242a26;
-  --ink-secondary: #515d55;
-  --ink-muted: #717d75;
-
-  --border-warm: #e4ddd0;
-  --border-strong: #d3c9b8;
-
-  /* Sage Green - primary academic tone */
-  --sage-700: #3d594a;
-  --sage-600: #4e6e5d;
-  --sage-500: #638573;
-  --sage-200: #c8d8ce;
-  --sage-100: #e9f1ec;
-
-  /* Calm Terracotta / Muted Orange - warm accent */
-  --orange-700: #b25629;
-  --orange-600: #c96838;
-  --orange-500: #da7b49;
-  --orange-200: #f1cfb9;
-  --orange-100: #fdf0e7;
-
-  --shadow-sm: 0 2px 8px rgba(36, 42, 38, 0.05);
-  --shadow-md: 0 10px 28px rgba(36, 42, 38, 0.07);
-
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-pill: 999px;
-
-  --font-sans: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
-  --font-display: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--ink-primary);
-  background-color: var(--bg-cream);
-  word-break: keep-all;
-  -webkit-font-smoothing: antialiased;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button {
-  font-family: inherit;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-/* Teacher monitoring dashboard */
-.teacher-page { min-height: 100vh; }
-.teacher-dashboard {
-  display: grid;
-  grid-template-columns: 250px 310px minmax(0, 1fr);
-  align-items: start;
-  gap: 18px;
-  max-width: 1800px;
-  margin: 0 auto;
-  padding: 24px;
-}
-.teacher-sidebar, .teacher-activity-panel, .teacher-detail-panel { min-width: 0; }
-.teacher-sidebar { display: grid; gap: 14px; }
-.teacher-account-card, .teacher-filter-card, .teacher-activity-panel, .teacher-detail-panel, .detail-card {
-  background: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-}
-.teacher-account-card, .teacher-filter-card { padding: 18px; }
-.teacher-kicker, .detail-card-label { color: var(--sage-600); font-size: 10px; font-weight: 800; letter-spacing: .12em; }
-.teacher-account-row { display: flex; align-items: center; gap: 12px; margin: 15px 0 12px; }
-.teacher-avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 50%; color: white; background: var(--sage-600); font-weight: 700; }
-.teacher-account-copy { display: grid; min-width: 0; }
-.teacher-account-copy strong { font-size: 15px; }
-.teacher-account-copy span { overflow: hidden; color: var(--ink-muted); font-size: 11px; text-overflow: ellipsis; }
-.teacher-admin-badge { display: inline-flex; padding: 4px 9px; border-radius: 999px; color: var(--sage-700); background: var(--sage-100); font-size: 11px; font-weight: 700; }
-.teacher-section-heading, .teacher-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.teacher-section-heading h2, .teacher-panel-header h1 { margin: 3px 0 0; font-size: 19px; line-height: 1.3; }
-.text-button { padding: 4px 0; border: 0; color: var(--sage-700); background: none; font-size: 12px; cursor: pointer; }
-.filter-label { display: block; margin: 15px 0 6px; color: var(--ink-secondary); font-size: 12px; font-weight: 700; }
-.teacher-input { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid var(--border-warm); border-radius: 9px; color: var(--ink-primary); background: white; font: inherit; font-size: 13px; }
-.teacher-input:focus { outline: 3px solid rgba(99,133,115,.18); border-color: var(--sage-500); }
-.date-filter-label { display: flex; justify-content: space-between; align-items: center; }
-.filter-count, .filter-hint { color: var(--ink-muted); font-size: 11px; }
-.filter-hint { margin: -3px 0 8px; }
-.date-options { display: grid; gap: 2px; max-height: 245px; overflow: auto; }
-.date-option { display: flex; align-items: center; gap: 8px; padding: 6px 5px; border-radius: 7px; color: var(--ink-secondary); font-size: 12px; cursor: pointer; }
-.date-option:hover { background: var(--surface-muted); }
-.date-option input { accent-color: var(--sage-600); }
-.teacher-activity-panel { position: sticky; top: 86px; max-height: calc(100vh - 108px); min-height: 500px; overflow: hidden; }
-.teacher-panel-header { padding: 17px 16px 8px; }
-.activity-summary { margin: 0; padding: 0 16px 12px; color: var(--ink-muted); font-size: 12px; }
-.activity-list { max-height: calc(100vh - 190px); overflow: auto; border-top: 1px solid var(--border-warm); }
-.activity-card { width: 100%; padding: 13px 15px; border: 0; border-bottom: 1px solid var(--border-warm); text-align: left; color: inherit; background: transparent; cursor: pointer; }
-.activity-card:hover, .activity-card.is-selected { background: var(--sage-100); }
-.activity-card-top, .activity-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.activity-card-name { overflow: hidden; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.activity-card-time { flex: none; color: var(--ink-muted); font-size: 10px; }
-.activity-card-bottom { margin-top: 8px; }
-.activity-type-tag, .review-status-tag { display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 999px; color: var(--sage-700); background: var(--sage-100); font-size: 10px; font-weight: 700; }
-.review-status-tag.is-pending { color: #8a591a; background: #fff2d8; }
-.review-status-tag.is-approved { color: var(--sage-700); background: var(--sage-100); }
-.review-status-tag.is-revision { color: #9b4526; background: var(--orange-100); }
-.empty-list { padding: 28px 18px; color: var(--ink-muted); text-align: center; font-size: 13px; }
-.teacher-detail-panel { min-height: calc(100vh - 118px); padding: 20px; }
-.detail-empty { display: grid; min-height: 420px; place-content: center; justify-items: center; color: var(--ink-muted); text-align: center; }
-.detail-empty-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--sage-700); background: var(--sage-100); font-size: 21px; }
-.detail-empty h2 { margin: 14px 0 2px; color: var(--ink-primary); font-size: 18px; }
-.detail-empty p { max-width: 320px; margin: 0; font-size: 13px; }
-.detail-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border-warm); }
-.detail-heading h2 { margin: 4px 0 0; font-size: 22px; }
-.detail-heading p { margin: 2px 0 0; color: var(--ink-muted); font-size: 12px; }
-.detail-columns { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; gap: 14px; padding-top: 14px; }
-.detail-column { display: grid; gap: 14px; min-width: 0; }
-.detail-card { padding: 16px; box-shadow: none; }
-.detail-card h3 { margin: 3px 0 12px; font-size: 17px; }
-.detail-card h4 { margin: 14px 0 6px; font-size: 12px; }
-.student-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
-.student-meta div { min-width: 0; padding: 8px 9px; border-radius: 8px; background: var(--surface-muted); }
-.student-meta dt { color: var(--ink-muted); font-size: 10px; }
-.student-meta dd { overflow-wrap: anywhere; margin: 2px 0 0; font-size: 12px; font-weight: 600; }
-.student-meta-class { grid-column: 1 / -1; }
-.student-meta-class dd { display: flex; align-items: center; gap: 8px; }
-.student-meta-class .teacher-input { min-width: 0; min-height: 34px; padding: 5px 8px; }
-.student-meta-class .text-button { flex: none; }
-.content-block { padding: 10px 11px; border-radius: 9px; color: var(--ink-secondary); background: var(--surface-muted); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.content-block.is-empty { color: #939a95; font-style: italic; }
-.analysis-list, .chat-transcript, .peer-solve-list, .revision-list { display: grid; gap: 8px; }
-.analysis-item, .transcript-message, .peer-solve-item, .revision-item { padding: 10px 11px; border-radius: 9px; background: var(--surface-muted); font-size: 12px; }
-.analysis-item strong, .transcript-message strong, .peer-solve-item strong, .revision-item strong { display: block; margin-bottom: 4px; color: var(--ink-primary); font-size: 11px; }
-.transcript-message.is-assistant { background: var(--sage-100); }
-.transcript-message p, .peer-solve-item p, .revision-item p { margin: 3px 0 0; color: var(--ink-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
-.transcript-message time, .revision-item time { display: block; margin-top: 4px; color: var(--ink-muted); font-size: 10px; }
-.teacher-textarea { resize: vertical; }
-.review-card { border-color: var(--sage-200); }
-.review-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
-.review-actions [role="status"] { color: var(--sage-700); font-size: 11px; }
-.btn-danger { border-color: #efc8b7; color: #9b4526; background: var(--orange-100); }
-.btn-danger:hover { background: #f9dfd2; }
-.teacher-toast { position: fixed; right: 24px; bottom: 24px; z-index: 50; max-width: min(440px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 10px; color: white; background: var(--ink-primary); box-shadow: var(--shadow-md); font-size: 13px; }
-@media (max-width: 1250px) {
-  .teacher-dashboard { grid-template-columns: 230px 290px minmax(0, 1fr); padding: 16px; gap: 12px; }
-  .detail-columns { grid-template-columns: 1fr; }
-}
-@media (max-width: 900px) {
-  .teacher-dashboard { grid-template-columns: minmax(210px, .75fr) minmax(0, 1.25fr); }
-  .teacher-activity-panel { position: static; max-height: 600px; }
-  .teacher-detail-panel { grid-column: 1 / -1; }
-  .activity-list { max-height: 470px; }
-}
-@media (max-width: 600px) {
-  .teacher-dashboard { grid-template-columns: 1fr; padding: 12px; }
-  .teacher-sidebar { grid-row: auto; }
-  .teacher-activity-panel, .teacher-detail-panel { grid-column: auto; min-height: auto; }
-  .teacher-activity-panel { max-height: 500px; }
-  .detail-heading { flex-direction: column; }
-  .detail-heading .btn { align-self: flex-start; }
-  .site-header .header-inner { align-items: flex-start; }
-  .site-nav { justify-content: flex-end; }
-}
-
-.container {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding-inline: 24px;
-}
-
-/* Header & Navigation */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background-color: rgba(250, 247, 242, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-warm);
-}
-
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  min-height: 70px;
-  padding-block: 10px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background-color: var(--sage-600);
-  color: #fffdf9;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.02em;
-  box-shadow: var(--shadow-sm);
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.brand-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink-primary);
-  line-height: 1.25;
-}
-
-.brand-sub {
-  font-size: 12px;
-  color: var(--ink-muted);
-  line-height: 1.25;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.nav-link {
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.nav-link:hover {
-  background-color: var(--bg-sand);
-  color: var(--ink-primary);
-}
-
-.nav-link.is-active {
-  background-color: var(--sage-100);
-  color: var(--sage-700);
-  font-weight: 600;
-}
-
-/* Buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 13px 22px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  border: 1.5px solid transparent;
-  cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.btn:hover {
-  transform: translateY(-1px);
-}
-
-.btn:focus-visible,
-.nav-link:focus-visible {
-  outline: 2.5px solid var(--sage-600);
-  outline-offset: 2px;
-}
-
-.btn-primary {
-  background-color: var(--sage-600);
-  color: #fffdf9;
-  box-shadow: var(--shadow-sm);
-}
-
-.btn-primary:hover {
-  background-color: var(--sage-700);
-  box-shadow: var(--shadow-md);
-}
-
-.btn-teacher {
-  background-color: var(--orange-100);
-  color: var(--orange-700);
-  border-color: var(--orange-200);
-}
-
-.btn-teacher:hover {
-  background-color: #fae3d4;
-  border-color: var(--orange-500);
-}
-
-.btn-ghost {
-  background-color: var(--surface-paper);
-  color: var(--ink-secondary);
-  border-color: var(--border-warm);
-}
-
-.btn-ghost:hover {
-  background-color: var(--bg-sand);
-  color: var(--ink-primary);
-}
-
-/* Hero Section */
-.hero-section {
-  padding: 56px 0 44px;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
-  gap: 32px;
-  align-items: center;
-}
-
-.eyebrow-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.pill-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pill-sage {
-  background-color: var(--sage-100);
-  color: var(--sage-700);
-  border: 1px solid var(--sage-200);
-}
-
-.pill-orange {
-  background-color: var(--orange-100);
-  color: var(--orange-700);
-  border: 1px solid var(--orange-200);
-}
-
-.hero-title {
-  margin: 0 0 16px;
-  font-family: var(--font-display);
-  font-size: clamp(28px, 3.8vw, 42px);
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-  color: var(--ink-primary);
-}
-
-.hero-title .accent-orange {
-  color: var(--orange-600);
-}
-
-.hero-desc {
-  margin: 0 0 28px;
-  font-size: 17px;
-  color: var(--ink-secondary);
-  max-width: 58ch;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.hero-helper {
-  font-size: 14px;
-  color: var(--ink-muted);
-}
-
-.hero-helper a {
-  color: var(--sage-700);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.hero-helper a:hover {
-  color: var(--orange-700);
-}
-
-/* Google Auth Gate on Landing Page */
-.auth-gate-box {
-  background-color: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-md);
-  padding: 18px 20px;
-  margin-bottom: 18px;
-  box-shadow: var(--shadow-sm);
-}
-
-.auth-gate-box.is-signed-in {
-  border-left: 4px solid var(--sage-600);
-  background-color: var(--sage-100);
-  border-color: var(--sage-200);
-}
-
-.auth-gate-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.auth-gate-info strong {
-  display: block;
-  font-size: 14.5px;
-  color: var(--ink-primary);
-  margin-bottom: 2px;
-}
-
-.auth-gate-info span {
-  display: block;
-  font-size: 13.5px;
-  color: var(--ink-secondary);
-}
-
-.btn-google {
-  background-color: #ffffff;
-  color: var(--ink-primary);
-  border: 1.5px solid var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.btn-google:hover {
-  background-color: var(--surface-muted);
-  border-color: var(--sage-600);
-}
-
-.google-icon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-
-.auth-status-msg {
-  margin: 10px 0 0;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #b43c2a;
-}
-
-.auth-status-msg.is-info {
-  color: var(--sage-700);
-}
-
-.role-locked-note {
-  display: inline-flex;
-  align-items: center;
-  padding: 9px 14px;
-  border-radius: 10px;
-  background-color: var(--surface-muted);
-  border: 1px dashed var(--border-strong);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-/* Overview Summary Card */
-.summary-card {
-  background-color: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-lg);
-  padding: 26px;
-  box-shadow: var(--shadow-md);
-}
-
-.summary-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--border-warm);
-}
-
-.summary-card-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.summary-tag {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sage-700);
-  background-color: var(--sage-100);
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-}
-
-.summary-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.summary-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.summary-dot {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
-  margin-top: 2px;
-}
-
-.dot-sage {
-  background-color: var(--sage-100);
-  color: var(--sage-700);
-}
-
-.dot-orange {
-  background-color: var(--orange-100);
-  color: var(--orange-700);
-}
-
-.summary-item strong {
-  display: block;
-  font-size: 14.5px;
-  color: var(--ink-primary);
-  margin-bottom: 2px;
-}
-
-.summary-item span {
-  display: block;
-  font-size: 13.5px;
-  color: var(--ink-secondary);
-  line-height: 1.5;
-}
-
-/* Section Layout */
-.section {
-  padding: 44px 0;
-}
-
-.section-header {
-  margin-bottom: 24px;
-}
-
-.section-kicker {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--sage-600);
-  letter-spacing: 0.02em;
-  margin-bottom: 6px;
-}
-
-.section-title {
-  margin: 0 0 8px;
-  font-size: clamp(22px, 2.5vw, 28px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink-primary);
-}
-
-.section-subtitle {
-  margin: 0;
-  font-size: 15.5px;
-  color: var(--ink-secondary);
-}
-
-/* 3-Session Flow Grid */
-.flow-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.flow-card {
-  background-color: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-md);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.flow-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.session-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 11px;
-  border-radius: var(--radius-pill);
-  font-size: 12.5px;
-  font-weight: 700;
-  background-color: var(--sage-100);
-  color: var(--sage-700);
-}
-
-.flow-card--accent .session-badge {
-  background-color: var(--orange-100);
-  color: var(--orange-700);
-}
-
-.flow-phase {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.flow-card h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.flow-card p {
-  margin: 0;
-  font-size: 14.5px;
-  color: var(--ink-secondary);
-}
-
-.flow-steps {
-  margin: 4px 0 0;
-  padding-left: 18px;
-  font-size: 14px;
-  color: var(--ink-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-/* Role Cards */
-.roles-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.role-card {
-  background-color: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-md);
-  padding: 28px;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.role-card--student {
-  border-top: 4px solid var(--sage-600);
-}
-
-.role-card--teacher {
-  border-top: 4px solid var(--orange-500);
-}
-
-.role-label {
-  display: inline-block;
-  font-size: 12.5px;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-.role-card--student .role-label {
-  color: var(--sage-700);
-}
-
-.role-card--teacher .role-label {
-  color: var(--orange-700);
-}
-
-.role-card h3 {
-  margin: 0 0 10px;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.role-card p {
-  margin: 0 0 14px;
-  font-size: 14.5px;
-  color: var(--ink-secondary);
-}
-
-.check-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.check-list li {
-  position: relative;
-  padding-left: 20px;
-  font-size: 14.5px;
-  color: var(--ink-primary);
-}
-
-.check-list li::before {
-  content: '•';
-  position: absolute;
-  left: 4px;
-  color: var(--sage-600);
-  font-weight: 700;
-}
-
-.role-card--teacher .check-list li::before {
-  color: var(--orange-600);
-}
-
-/* Principle Banner */
-.principle-banner {
-  background-color: var(--bg-sand);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 24px 28px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: center;
-}
-
-.principle-banner h3 {
-  margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.principle-banner p {
-  margin: 0;
-  font-size: 14.5px;
-  color: var(--ink-secondary);
-}
-
-.principle-tags {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.principle-chip {
-  background-color: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 13.5px;
-  color: var(--ink-primary);
-}
-
-.principle-chip strong {
-  color: var(--sage-700);
-}
-
-/* Student auth gate and reflection history */
-.stub-card {
-  max-width: 780px;
-  margin: 0 auto;
-  background-color: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-lg);
-  padding: 36px;
-  box-shadow: var(--shadow-md);
-}
-
-.stub-card h1 {
-  margin: 12px 0;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.stub-lead {
-  margin: 0 0 24px;
-  font-size: 16px;
-  color: var(--ink-secondary);
-}
-
-.stub-info-box {
-  background-color: var(--surface-muted);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-md);
-  padding: 20px 22px;
-  margin-bottom: 24px;
-}
-
-.stub-info-box h2 {
-  margin: 0 0 10px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.stub-info-box ul {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14.5px;
-  color: var(--ink-secondary);
-}
-
-.stub-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-/* Footer */
-.site-footer {
-  border-top: 1px solid var(--border-warm);
-  background-color: var(--surface-muted);
-  padding: 28px 0;
-  margin-top: 32px;
-}
-
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 13.5px;
-  color: var(--ink-muted);
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.footer-links a:hover {
-  color: var(--ink-primary);
-  text-decoration: underline;
-}
-
-/* ==========================================================
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f4ee" />
+  <title>인터랙티브 데모 | 진로 지문 서술형 문항 LAB</title>
+  <style>
+    :root {
+      /* Warm, calm palette for Grade 12 study environment */
+      --bg-cream: #faf7f2;
+      --bg-sand: #f2ece1;
+      --surface-paper: #fffdf9;
+      --surface-muted: #f6f2ea;
+
+      --ink-primary: #242a26;
+      --ink-secondary: #515d55;
+      --ink-muted: #717d75;
+
+      --border-warm: #e4ddd0;
+      --border-strong: #d3c9b8;
+
+      /* Sage Green - primary academic tone */
+      --sage-700: #3d594a;
+      --sage-600: #4e6e5d;
+      --sage-500: #638573;
+      --sage-200: #c8d8ce;
+      --sage-100: #e9f1ec;
+
+      /* Calm Terracotta / Muted Orange - warm accent */
+      --orange-700: #b25629;
+      --orange-600: #c96838;
+      --orange-500: #da7b49;
+      --orange-200: #f1cfb9;
+      --orange-100: #fdf0e7;
+
+      --shadow-sm: 0 2px 8px rgba(36, 42, 38, 0.05);
+      --shadow-md: 0 10px 28px rgba(36, 42, 38, 0.07);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --font-sans: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+      --font-display: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink-primary);
+      background-color: var(--bg-cream);
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Teacher monitoring dashboard */
+    .teacher-page {
+      min-height: 100vh;
+    }
+
+    .teacher-dashboard {
+      display: grid;
+      grid-template-columns: 250px 310px minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .teacher-sidebar,
+    .teacher-activity-panel,
+    .teacher-detail-panel {
+      min-width: 0;
+    }
+
+    .teacher-sidebar {
+      display: grid;
+      gap: 14px;
+    }
+
+    .teacher-account-card,
+    .teacher-filter-card,
+    .teacher-activity-panel,
+    .teacher-detail-panel,
+    .detail-card {
+      background: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .teacher-account-card,
+    .teacher-filter-card {
+      padding: 18px;
+    }
+
+    .teacher-kicker,
+    .detail-card-label {
+      color: var(--sage-600);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+
+    .teacher-account-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 15px 0 12px;
+    }
+
+    .teacher-avatar {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex: none;
+      border-radius: 50%;
+      color: white;
+      background: var(--sage-600);
+      font-weight: 700;
+    }
+
+    .teacher-account-copy {
+      display: grid;
+      min-width: 0;
+    }
+
+    .teacher-account-copy strong {
+      font-size: 15px;
+    }
+
+    .teacher-account-copy span {
+      overflow: hidden;
+      color: var(--ink-muted);
+      font-size: 11px;
+      text-overflow: ellipsis;
+    }
+
+    .teacher-admin-badge {
+      display: inline-flex;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--sage-700);
+      background: var(--sage-100);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .teacher-section-heading,
+    .teacher-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .teacher-section-heading h2,
+    .teacher-panel-header h1 {
+      margin: 3px 0 0;
+      font-size: 19px;
+      line-height: 1.3;
+    }
+
+    .text-button {
+      padding: 4px 0;
+      border: 0;
+      color: var(--sage-700);
+      background: none;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .filter-label {
+      display: block;
+      margin: 15px 0 6px;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .teacher-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-warm);
+      border-radius: 9px;
+      color: var(--ink-primary);
+      background: white;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .teacher-input:focus {
+      outline: 3px solid rgba(99, 133, 115, .18);
+      border-color: var(--sage-500);
+    }
+
+    .date-filter-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-count,
+    .filter-hint {
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .filter-hint {
+      margin: -3px 0 8px;
+    }
+
+    .date-options {
+      display: grid;
+      gap: 2px;
+      max-height: 245px;
+      overflow: auto;
+    }
+
+    .date-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 5px;
+      border-radius: 7px;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .date-option:hover {
+      background: var(--surface-muted);
+    }
+
+    .date-option input {
+      accent-color: var(--sage-600);
+    }
+
+    .teacher-activity-panel {
+      position: sticky;
+      top: 86px;
+      max-height: calc(100vh - 108px);
+      min-height: 500px;
+      overflow: hidden;
+    }
+
+    .teacher-panel-header {
+      padding: 17px 16px 8px;
+    }
+
+    .activity-summary {
+      margin: 0;
+      padding: 0 16px 12px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .activity-list {
+      max-height: calc(100vh - 190px);
+      overflow: auto;
+      border-top: 1px solid var(--border-warm);
+    }
+
+    .activity-card {
+      width: 100%;
+      padding: 13px 15px;
+      border: 0;
+      border-bottom: 1px solid var(--border-warm);
+      text-align: left;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .activity-card:hover,
+    .activity-card.is-selected {
+      background: var(--sage-100);
+    }
+
+    .activity-card-top,
+    .activity-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .activity-card-name {
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .activity-card-time {
+      flex: none;
+      color: var(--ink-muted);
+      font-size: 10px;
+    }
+
+    .activity-card-bottom {
+      margin-top: 8px;
+    }
+
+    .activity-type-tag,
+    .review-status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: var(--sage-700);
+      background: var(--sage-100);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .review-status-tag.is-pending {
+      color: #8a591a;
+      background: #fff2d8;
+    }
+
+    .review-status-tag.is-approved {
+      color: var(--sage-700);
+      background: var(--sage-100);
+    }
+
+    .review-status-tag.is-revision {
+      color: #9b4526;
+      background: var(--orange-100);
+    }
+
+    .empty-list {
+      padding: 28px 18px;
+      color: var(--ink-muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .teacher-detail-panel {
+      min-height: calc(100vh - 118px);
+      padding: 20px;
+    }
+
+    .detail-empty {
+      display: grid;
+      min-height: 420px;
+      place-content: center;
+      justify-items: center;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .detail-empty-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: var(--sage-700);
+      background: var(--sage-100);
+      font-size: 21px;
+    }
+
+    .detail-empty h2 {
+      margin: 14px 0 2px;
+      color: var(--ink-primary);
+      font-size: 18px;
+    }
+
+    .detail-empty p {
+      max-width: 320px;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .detail-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .detail-heading h2 {
+      margin: 4px 0 0;
+      font-size: 22px;
+    }
+
+    .detail-heading p {
+      margin: 2px 0 0;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .detail-columns {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      align-items: start;
+      gap: 14px;
+      padding-top: 14px;
+    }
+
+    .detail-column {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .detail-card {
+      padding: 16px;
+      box-shadow: none;
+    }
+
+    .detail-card h3 {
+      margin: 3px 0 12px;
+      font-size: 17px;
+    }
+
+    .detail-card h4 {
+      margin: 14px 0 6px;
+      font-size: 12px;
+    }
+
+    .student-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .student-meta div {
+      min-width: 0;
+      padding: 8px 9px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+    }
+
+    .student-meta dt {
+      color: var(--ink-muted);
+      font-size: 10px;
+    }
+
+    .student-meta dd {
+      overflow-wrap: anywhere;
+      margin: 2px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .student-meta-class {
+      grid-column: 1 / -1;
+    }
+
+    .student-meta-class dd {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .student-meta-class .teacher-input {
+      min-width: 0;
+      min-height: 34px;
+      padding: 5px 8px;
+    }
+
+    .student-meta-class .text-button {
+      flex: none;
+    }
+
+    .content-block {
+      padding: 10px 11px;
+      border-radius: 9px;
+      color: var(--ink-secondary);
+      background: var(--surface-muted);
+      font-size: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .content-block.is-empty {
+      color: #939a95;
+      font-style: italic;
+    }
+
+    .analysis-list,
+    .chat-transcript,
+    .peer-solve-list,
+    .revision-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .analysis-item,
+    .transcript-message,
+    .peer-solve-item,
+    .revision-item {
+      padding: 10px 11px;
+      border-radius: 9px;
+      background: var(--surface-muted);
+      font-size: 12px;
+    }
+
+    .analysis-item strong,
+    .transcript-message strong,
+    .peer-solve-item strong,
+    .revision-item strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink-primary);
+      font-size: 11px;
+    }
+
+    .transcript-message.is-assistant {
+      background: var(--sage-100);
+    }
+
+    .transcript-message p,
+    .peer-solve-item p,
+    .revision-item p {
+      margin: 3px 0 0;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .transcript-message time,
+    .revision-item time {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink-muted);
+      font-size: 10px;
+    }
+
+    .teacher-textarea {
+      resize: vertical;
+    }
+
+    .review-card {
+      border-color: var(--sage-200);
+    }
+
+    .review-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .review-actions [role="status"] {
+      color: var(--sage-700);
+      font-size: 11px;
+    }
+
+    .btn-danger {
+      border-color: #efc8b7;
+      color: #9b4526;
+      background: var(--orange-100);
+    }
+
+    .btn-danger:hover {
+      background: #f9dfd2;
+    }
+
+    .teacher-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 50;
+      max-width: min(440px, calc(100vw - 32px));
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: white;
+      background: var(--ink-primary);
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1250px) {
+      .teacher-dashboard {
+        grid-template-columns: 230px 290px minmax(0, 1fr);
+        padding: 16px;
+        gap: 12px;
+      }
+
+      .detail-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .teacher-dashboard {
+        grid-template-columns: minmax(210px, .75fr) minmax(0, 1.25fr);
+      }
+
+      .teacher-activity-panel {
+        position: static;
+        max-height: 600px;
+      }
+
+      .teacher-detail-panel {
+        grid-column: 1 / -1;
+      }
+
+      .activity-list {
+        max-height: 470px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .teacher-dashboard {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+
+      .teacher-sidebar {
+        grid-row: auto;
+      }
+
+      .teacher-activity-panel,
+      .teacher-detail-panel {
+        grid-column: auto;
+        min-height: auto;
+      }
+
+      .teacher-activity-panel {
+        max-height: 500px;
+      }
+
+      .detail-heading {
+        flex-direction: column;
+      }
+
+      .detail-heading .btn {
+        align-self: flex-start;
+      }
+
+      .site-header .header-inner {
+        align-items: flex-start;
+      }
+
+      .site-nav {
+        justify-content: flex-end;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-inline: 24px;
+    }
+
+    /* Header & Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 70px;
+      padding-block: 10px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: var(--sage-600);
+      color: #fffdf9;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.25;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-sand);
+      color: var(--ink-primary);
+    }
+
+    .nav-link.is-active {
+      background-color: var(--sage-100);
+      color: var(--sage-700);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.2;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:focus-visible,
+    .nav-link:focus-visible {
+      outline: 2.5px solid var(--sage-600);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--sage-600);
+      color: #fffdf9;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--sage-700);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-teacher {
+      background-color: var(--orange-100);
+      color: var(--orange-700);
+      border-color: var(--orange-200);
+    }
+
+    .btn-teacher:hover {
+      background-color: #fae3d4;
+      border-color: var(--orange-500);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-paper);
+      color: var(--ink-secondary);
+      border-color: var(--border-warm);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--bg-sand);
+      color: var(--ink-primary);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      padding: 56px 0 44px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pill-sage {
+      background-color: var(--sage-100);
+      color: var(--sage-700);
+      border: 1px solid var(--sage-200);
+    }
+
+    .pill-orange {
+      background-color: var(--orange-100);
+      color: var(--orange-700);
+      border: 1px solid var(--orange-200);
+    }
+
+    .hero-title {
+      margin: 0 0 16px;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.8vw, 42px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .hero-title .accent-orange {
+      color: var(--orange-600);
+    }
+
+    .hero-desc {
+      margin: 0 0 28px;
+      font-size: 17px;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hero-helper {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .hero-helper a {
+      color: var(--sage-700);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .hero-helper a:hover {
+      color: var(--orange-700);
+    }
+
+    /* Google Auth Gate on Landing Page */
+    .auth-gate-box {
+      background-color: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-gate-box.is-signed-in {
+      border-left: 4px solid var(--sage-600);
+      background-color: var(--sage-100);
+      border-color: var(--sage-200);
+    }
+
+    .auth-gate-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .auth-gate-info strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    .auth-gate-info span {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .btn-google {
+      background-color: #ffffff;
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-google:hover {
+      background-color: var(--surface-muted);
+      border-color: var(--sage-600);
+    }
+
+    .google-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .auth-status-msg {
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #b43c2a;
+    }
+
+    .auth-status-msg.is-info {
+      color: var(--sage-700);
+    }
+
+    .role-locked-note {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background-color: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Overview Summary Card */
+    .summary-card {
+      background-color: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .summary-card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .summary-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sage-700);
+      background-color: var(--sage-100);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .summary-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .summary-dot {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .dot-sage {
+      background-color: var(--sage-100);
+      color: var(--sage-700);
+    }
+
+    .dot-orange {
+      background-color: var(--orange-100);
+      color: var(--orange-700);
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    /* Section Layout */
+    .section {
+      padding: 44px 0;
+    }
+
+    .section-header {
+      margin-bottom: 24px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sage-600);
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 2.5vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .section-subtitle {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* 3-Session Flow Grid */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .flow-card {
+      background-color: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .flow-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .session-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 700;
+      background-color: var(--sage-100);
+      color: var(--sage-700);
+    }
+
+    .flow-card--accent .session-badge {
+      background-color: var(--orange-100);
+      color: var(--orange-700);
+    }
+
+    .flow-phase {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .flow-card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .flow-card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    .flow-steps {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Role Cards */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .role-card {
+      background-color: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .role-card--student {
+      border-top: 4px solid var(--sage-600);
+    }
+
+    .role-card--teacher {
+      border-top: 4px solid var(--orange-500);
+    }
+
+    .role-label {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .role-card--student .role-label {
+      color: var(--sage-700);
+    }
+
+    .role-card--teacher .role-label {
+      color: var(--orange-700);
+    }
+
+    .role-card h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .role-card p {
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+    }
+
+    .check-list li::before {
+      content: '•';
+      position: absolute;
+      left: 4px;
+      color: var(--sage-600);
+      font-weight: 700;
+    }
+
+    .role-card--teacher .check-list li::before {
+      color: var(--orange-600);
+    }
+
+    /* Principle Banner */
+    .principle-banner {
+      background-color: var(--bg-sand);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+    }
+
+    .principle-banner h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .principle-banner p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    .principle-tags {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .principle-chip {
+      background-color: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+    }
+
+    .principle-chip strong {
+      color: var(--sage-700);
+    }
+
+    /* Student auth gate and reflection history */
+    .stub-card {
+      max-width: 780px;
+      margin: 0 auto;
+      background-color: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .stub-card h1 {
+      margin: 12px 0;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stub-lead {
+      margin: 0 0 24px;
+      font-size: 16px;
+      color: var(--ink-secondary);
+    }
+
+    .stub-info-box {
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      margin-bottom: 24px;
+    }
+
+    .stub-info-box h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .stub-info-box ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    .stub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-warm);
+      background-color: var(--surface-muted);
+      padding: 28px 0;
+      margin-top: 32px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink-primary);
+      text-decoration: underline;
+    }
+
+    /* ==========================================================
    Student Workspace (student.html)
    ========================================================== */
-.student-main {
-  padding: 32px 0 68px;
-}
-
-.workspace-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 22px;
-}
-
-.workspace-header h1 {
-  margin: 8px 0 6px;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.workspace-header p {
-  margin: 0;
-  color: var(--ink-secondary);
-  font-size: 15px;
-}
-
-/* API Key Card */
-.api-gate-card {
-  background-color: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  border-left: 4px solid var(--orange-500);
-  border-radius: var(--radius-md);
-  padding: 20px 24px;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 24px;
-}
-
-.api-gate-card.is-verified {
-  border-left-color: var(--sage-600);
-}
-
-.api-gate-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.api-gate-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.api-gate-title h2 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
-  border-radius: var(--radius-pill);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.status-badge--waiting {
-  background-color: var(--orange-100);
-  color: var(--orange-700);
-  border: 1px solid var(--orange-200);
-}
-
-.status-badge--ready {
-  background-color: var(--sage-100);
-  color: var(--sage-700);
-  border: 1px solid var(--sage-200);
-}
-
-.status-badge--pending {
-  background-color: var(--bg-sand);
-  color: var(--ink-secondary);
-  border: 1px solid var(--border-strong);
-}
-
-.api-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-}
-
-.api-input-wrap {
-  position: relative;
-  flex: 1 1 300px;
-  display: flex;
-  align-items: center;
-}
-
-.api-input-wrap .form-control {
-  padding-right: 76px;
-}
-
-.btn-inline-toggle {
-  position: absolute;
-  right: 8px;
-  background: var(--surface-muted);
-  border: 1px solid var(--border-warm);
-  color: var(--ink-secondary);
-  border-radius: 7px;
-  padding: 4px 9px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-inline-toggle:hover {
-  background-color: var(--bg-sand);
-  color: var(--ink-primary);
-}
-
-.api-note {
-  margin: 10px 0 0;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-
-.api-feedback-msg {
-  margin: 10px 0 0;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.api-feedback-msg.is-error {
-  color: #b43c2a;
-}
-
-.api-feedback-msg.is-success {
-  color: var(--sage-700);
-}
-
-/* Activity Tabs */
-.session-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 24px;
-  padding: 6px;
-  background-color: var(--bg-sand);
-  border: 1px solid var(--border-warm);
-  border-radius: 14px;
-}
-
-.session-tab {
-  flex: 1 1 180px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 16px;
-  border-radius: 10px;
-  border: none;
-  background: transparent;
-  color: var(--ink-secondary);
-  font-size: 14.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.session-tab:hover {
-  color: var(--ink-primary);
-  background-color: rgba(255, 253, 249, 0.55);
-}
-
-.session-tab.is-active {
-  background-color: var(--surface-paper);
-  color: var(--sage-700);
-  box-shadow: var(--shadow-sm);
-}
-
-.tab-step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
-  background-color: var(--sage-100);
-  color: var(--sage-700);
-}
-
-.session-tab.is-active .tab-step-num {
-  background-color: var(--sage-600);
-  color: #fffdf9;
-}
-
-/* Workspace Cards & Forms */
-.lab-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.lab-card {
-  background-color: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  box-shadow: var(--shadow-sm);
-}
-
-.lab-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border-warm);
-}
-
-.lab-card-head h2 {
-  margin: 4px 0 4px;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.lab-card-head p {
-  margin: 0;
-  font-size: 14px;
-  color: var(--ink-secondary);
-}
-
-.form-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
-.field-group:last-child {
-  margin-bottom: 0;
-}
-
-.field-label {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.field-hint {
-  font-size: 12.5px;
-  color: var(--ink-muted);
-}
-
-.form-control,
-.form-textarea,
-.form-select {
-  width: 100%;
-  padding: 11px 14px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-warm);
-  background-color: #ffffff;
-  color: var(--ink-primary);
-  font-family: inherit;
-  font-size: 14.5px;
-  line-height: 1.55;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.form-textarea {
-  resize: vertical;
-  min-height: 92px;
-}
-
-.form-textarea.is-passage {
-  min-height: 165px;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-.form-control:focus,
-.form-textarea:focus,
-.form-select:focus {
-  outline: none;
-  border-color: var(--sage-600);
-  box-shadow: 0 0 0 3px rgba(78, 110, 93, 0.14);
-}
-
-.card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.action-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-}
-
-.btn-sm {
-  padding: 9px 15px;
-  font-size: 13.5px;
-  border-radius: 10px;
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* Locked Notice */
-.locked-notice {
-  background-color: var(--surface-muted);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 20px 22px;
-  color: var(--ink-secondary);
-  font-size: 14.5px;
-}
-
-.locked-notice strong {
-  display: block;
-  color: var(--ink-primary);
-  margin-bottom: 4px;
-}
-
-/* Chatbot */
-.chat-shell {
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-cream);
-  overflow: hidden;
-}
-
-.chat-messages {
-  max-height: 400px;
-  min-height: 220px;
-  overflow-y: auto;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.chat-bubble {
-  max-width: 82%;
-  padding: 12px 16px;
-  border-radius: 14px;
-  font-size: 14.5px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-}
-
-.chat-bubble--bot {
-  align-self: flex-start;
-  background-color: var(--surface-paper);
-  border: 1px solid var(--border-warm);
-  color: var(--ink-primary);
-  border-bottom-left-radius: 4px;
-}
-
-.chat-bubble--user {
-  align-self: flex-end;
-  background-color: var(--sage-600);
-  color: #fffdf9;
-  border-bottom-right-radius: 4px;
-}
-
-.chat-role-tag {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 700;
-  margin-bottom: 4px;
-  opacity: 0.85;
-}
-
-.chat-bubble--bot .chat-role-tag {
-  color: var(--orange-700);
-}
-
-.chat-composer {
-  display: flex;
-  gap: 10px;
-  padding: 12px 14px;
-  background-color: var(--surface-paper);
-  border-top: 1px solid var(--border-warm);
-}
-
-.chat-composer .form-control {
-  flex: 1 1 auto;
-}
-
-/* Formative Feedback Box */
-.feedback-panel {
-  margin-top: 20px;
-  background-color: var(--orange-100);
-  border: 1px solid var(--orange-200);
-  border-radius: var(--radius-md);
-  padding: 20px 22px;
-}
-
-.feedback-panel.is-solving {
-  background-color: var(--sage-100);
-  border-color: var(--sage-200);
-}
-
-.feedback-panel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.feedback-panel-head h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.feedback-body {
-  margin: 0;
-  white-space: pre-wrap;
-  font-size: 14.5px;
-  line-height: 1.7;
-  color: var(--ink-primary);
-}
-
-/* Peer Solving */
-.peer-selector {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.peer-choice {
-  text-align: left;
-  padding: 16px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-warm);
-  background-color: var(--surface-muted);
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.peer-choice:hover {
-  border-color: var(--sage-500);
-}
-
-.peer-choice.is-selected {
-  border-color: var(--sage-600);
-  background-color: var(--sage-100);
-}
-
-.peer-choice strong {
-  display: block;
-  font-size: 15px;
-  color: var(--ink-primary);
-  margin: 6px 0 4px;
-}
-
-.peer-choice span {
-  display: block;
-  font-size: 13px;
-  color: var(--ink-secondary);
-}
-
-.passage-box {
-  background-color: var(--surface-muted);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-md);
-  padding: 18px 20px;
-  margin-bottom: 18px;
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--ink-primary);
-}
-
-.question-callout {
-  background-color: var(--bg-sand);
-  border-left: 4px solid var(--sage-600);
-  border-radius: 10px;
-  padding: 14px 18px;
-  margin-bottom: 18px;
-}
-
-.question-callout strong {
-  display: block;
-  font-size: 13px;
-  color: var(--sage-700);
-  margin-bottom: 4px;
-}
-
-.reference-box {
-  margin-top: 18px;
-  background-color: var(--surface-muted);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 18px 20px;
-}
-
-.reference-box h3 {
-  margin: 0 0 10px;
-  font-size: 15.5px;
-  color: var(--ink-primary);
-}
-
-.reference-box p {
-  margin: 0 0 8px;
-  font-size: 14.5px;
-  color: var(--ink-secondary);
-}
-
-.reference-box p:last-child {
-  margin-bottom: 0;
-}
-
-/* Reflection Comparison */
-.compare-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.compare-box {
-  background-color: var(--surface-muted);
-  border: 1px solid var(--border-warm);
-  border-radius: var(--radius-md);
-  padding: 16px 18px;
-}
-
-.compare-box h3 {
-  margin: 0 0 8px;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--sage-700);
-}
-
-.compare-box p {
-  margin: 0 0 8px;
-  font-size: 14px;
-  color: var(--ink-secondary);
-  white-space: pre-wrap;
-}
-
-.compare-box p:last-child {
-  margin-bottom: 0;
-}
-
-.inline-toast {
-  margin-top: 12px;
-  padding: 11px 14px;
-  border-radius: 10px;
-  font-size: 13.5px;
-  font-weight: 600;
-  background-color: var(--sage-100);
-  border: 1px solid var(--sage-200);
-  color: var(--sage-700);
-}
-
-.inline-toast.is-warn {
-  background-color: var(--orange-100);
-  border-color: var(--orange-200);
-  color: var(--orange-700);
-}
-
-/* Student Google Identity Bar & File Upload */
-.student-identity-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  background-color: var(--sage-100);
-  border: 1px solid var(--sage-200);
-  border-radius: var(--radius-md);
-  padding: 14px 20px;
-  margin-bottom: 22px;
-}
-
-.student-identity-info {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.student-avatar-dot {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: var(--sage-600);
-  color: #fffdf9;
-  font-size: 14px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.student-identity-text strong {
-  display: block;
-  font-size: 14.5px;
-  color: var(--ink-primary);
-}
-
-.student-identity-text span {
-  display: block;
-  font-size: 13px;
-  color: var(--ink-secondary);
-}
-
-.file-upload-box {
-  background-color: var(--surface-muted);
-  border: 1.5px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 16px 18px;
-  margin-bottom: 16px;
-}
-
-.file-upload-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.file-upload-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-  font-size: 13.5px;
-  color: var(--ink-secondary);
-}
-
-.file-upload-meta a {
-  color: var(--sage-700);
-  font-weight: 600;
-  text-decoration: underline;
-}
-
-.timing-pill-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.history-list {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13.5px;
-  color: var(--ink-secondary);
-}
-
-/* Responsive */
-@media (max-width: 920px) {
-  .hero-grid,
-  .flow-grid,
-  .roles-grid,
-  .principle-banner,
-  .form-grid-2,
-  .peer-selector,
-  .compare-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-section {
-    padding-top: 36px;
-  }
-}
-
-@media (max-width: 640px) {
-  .container {
-    padding-inline: 18px;
-  }
-
-  .header-inner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .site-nav {
-    width: 100%;
-  }
-
-  .hero-actions .btn,
-  .stub-actions .btn {
-    width: 100%;
-  }
-
-  .stub-card {
-    padding: 24px 20px;
-  }
-}
-
-/* Standalone demo components use the same design tokens as the production pages. */
-.demo-role-switch .nav-link { border: 0; background: transparent; cursor: pointer; }
-.demo-role-switch .nav-link.is-active { background: var(--sage-100); color: var(--sage-700); }
-.demo-panel { display: none; }
-.demo-panel.is-active { display: flex; flex-direction: column; gap: 24px; }
-.demo-result { display: none; margin-top: 16px; padding: 16px; border: 1px solid var(--border-warm); border-radius: var(--radius-md); background: var(--surface-muted); }
-.demo-result.is-visible { display: block; }
-.demo-analysis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.demo-chat-log { display: grid; gap: 8px; max-height: 250px; overflow: auto; margin: 12px 0; padding: 12px; border: 1px solid var(--border-warm); border-radius: var(--radius-md); background: var(--bg-cream); }
-.demo-chat-bubble { max-width: 88%; padding: 9px 11px; border-radius: 10px; color: var(--ink-secondary); background: var(--surface-paper); font-size: 13px; }
-.demo-chat-bubble.is-user { justify-self: end; color: white; background: var(--sage-600); }
-.demo-chat-compose { display: flex; gap: 8px; }
-.demo-chat-compose input { flex: 1; }
-.demo-peer-question { padding: 14px; border-left: 3px solid var(--orange-500); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--orange-100); }
-.demo-peer-question p { margin: 4px 0 0; font-weight: 700; }
-.demo-progress { height: 7px; overflow: hidden; border-radius: 999px; background: var(--bg-sand); }
-.demo-progress span { display: block; width: 58%; height: 100%; border-radius: inherit; background: var(--sage-600); transition: width .3s ease; }
-.demo-status { min-height: 22px; color: var(--sage-700); font-size: 13px; font-weight: 600; }
-.progress-row { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0 7px; color: var(--ink-muted); font-size: 11px; }
-.detail-box { padding: 12px; border: 1px solid var(--border-warm); border-radius: var(--radius-sm); background: var(--surface-muted); }
-.detail-box h3 { margin: 0 0 6px; font-size: 13px; }
-.detail-box p { margin: 3px 0; color: var(--ink-secondary); font-size: 12px; }
-.feedback { border-color: var(--orange-200); background: var(--orange-100); }
-.feedback .eyebrow { color: var(--orange-700); }
-.demo-toast { position: fixed; right: 24px; bottom: 24px; z-index: 50; max-width: min(440px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 10px; color: white; background: var(--ink-primary); box-shadow: var(--shadow-md); font-size: 13px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: .2s ease; }
-.demo-toast.is-visible { opacity: 1; transform: translateY(0); }
-.demo-teacher-view[hidden] { display: none !important; }
-.demo-student-view[hidden] { display: none !important; }
-@media (max-width: 600px) { .demo-chat-compose { flex-direction: column; } .demo-analysis-grid, .demo-summary-grid { grid-template-columns: 1fr; } }
-</style>
-  </head>
-  <body>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="brand" href="#top" aria-label="진로 지문 서술형 문항 LAB 데모">
-          <span class="brand-mark">LAB</span>
-          <span class="brand-text"><span class="brand-title">진로 지문 서술형 문항 LAB</span><span class="brand-sub">고3 영어 독해와 작문 · 4. Deliver Your Voice</span></span>
-        </a>
-        <nav class="site-nav demo-role-switch" aria-label="데모 화면 선택">
-          <a class="nav-link" href="#top">홈</a>
-          <button class="nav-link is-active" type="button" data-mode="student">학생 활동</button>
-          <button class="nav-link" type="button" data-mode="teacher">교사 화면</button>
-        </nav>
-      </div>
-    </header>
-
-    <main id="top">
-      <section id="student-page" class="student-main">
-        <div class="container">
-          <div class="workspace-header">
-            <div>
-              <span class="pill-badge pill-sage">학생 활동 워크스페이스 · 1~3차시 통합 흐름</span>
-              <h1>출제자 모드 ON! 진로 지문 탐구 &amp; 서술형 LAB</h1>
-              <p>진로 지문을 분석하고, AI Chatbot과 탐구하며, 문항 출제와 학우 풀이·성찰까지 진행합니다.</p>
-            </div>
-            <div class="timing-pill-row"><span class="status-badge status-badge--pending">Chatbot 대화 0초</span><span class="status-badge status-badge--pending">문항 작성 0초</span></div>
+    .student-main {
+      padding: 32px 0 68px;
+    }
+
+    .workspace-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .workspace-header h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .workspace-header p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 15px;
+    }
+
+    /* API Key Card */
+    .api-gate-card {
+      background-color: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      border-left: 4px solid var(--orange-500);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .api-gate-card.is-verified {
+      border-left-color: var(--sage-600);
+    }
+
+    .api-gate-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .api-gate-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .api-gate-title h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .status-badge--waiting {
+      background-color: var(--orange-100);
+      color: var(--orange-700);
+      border: 1px solid var(--orange-200);
+    }
+
+    .status-badge--ready {
+      background-color: var(--sage-100);
+      color: var(--sage-700);
+      border: 1px solid var(--sage-200);
+    }
+
+    .status-badge--pending {
+      background-color: var(--bg-sand);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .api-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .api-input-wrap {
+      position: relative;
+      flex: 1 1 300px;
+      display: flex;
+      align-items: center;
+    }
+
+    .api-input-wrap .form-control {
+      padding-right: 76px;
+    }
+
+    .btn-inline-toggle {
+      position: absolute;
+      right: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-warm);
+      color: var(--ink-secondary);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-inline-toggle:hover {
+      background-color: var(--bg-sand);
+      color: var(--ink-primary);
+    }
+
+    .api-note {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .api-feedback-msg {
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .api-feedback-msg.is-error {
+      color: #b43c2a;
+    }
+
+    .api-feedback-msg.is-success {
+      color: var(--sage-700);
+    }
+
+    /* Activity Tabs */
+    .session-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 6px;
+      background-color: var(--bg-sand);
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+    }
+
+    .session-tab {
+      flex: 1 1 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .session-tab:hover {
+      color: var(--ink-primary);
+      background-color: rgba(255, 253, 249, 0.55);
+    }
+
+    .session-tab.is-active {
+      background-color: var(--surface-paper);
+      color: var(--sage-700);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--sage-100);
+      color: var(--sage-700);
+    }
+
+    .session-tab.is-active .tab-step-num {
+      background-color: var(--sage-600);
+      color: #fffdf9;
+    }
+
+    /* Workspace Cards & Forms */
+    .lab-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .lab-card {
+      background-color: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lab-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .lab-card-head h2 {
+      margin: 4px 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .lab-card-head p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .field-hint {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .form-control,
+    .form-textarea,
+    .form-select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-warm);
+      background-color: #ffffff;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.55;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    .form-textarea.is-passage {
+      min-height: 165px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .form-control:focus,
+    .form-textarea:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: var(--sage-600);
+      box-shadow: 0 0 0 3px rgba(78, 110, 93, 0.14);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-sm {
+      padding: 9px 15px;
+      font-size: 13.5px;
+      border-radius: 10px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Locked Notice */
+    .locked-notice {
+      background-color: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      color: var(--ink-secondary);
+      font-size: 14.5px;
+    }
+
+    .locked-notice strong {
+      display: block;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    /* Chatbot */
+    .chat-shell {
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-cream);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      max-height: 400px;
+      min-height: 220px;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .chat-bubble--bot {
+      align-self: flex-start;
+      background-color: var(--surface-paper);
+      border: 1px solid var(--border-warm);
+      color: var(--ink-primary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble--user {
+      align-self: flex-end;
+      background-color: var(--sage-600);
+      color: #fffdf9;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-role-tag {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      opacity: 0.85;
+    }
+
+    .chat-bubble--bot .chat-role-tag {
+      color: var(--orange-700);
+    }
+
+    .chat-composer {
+      display: flex;
+      gap: 10px;
+      padding: 12px 14px;
+      background-color: var(--surface-paper);
+      border-top: 1px solid var(--border-warm);
+    }
+
+    .chat-composer .form-control {
+      flex: 1 1 auto;
+    }
+
+    /* Formative Feedback Box */
+    .feedback-panel {
+      margin-top: 20px;
+      background-color: var(--orange-100);
+      border: 1px solid var(--orange-200);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+    }
+
+    .feedback-panel.is-solving {
+      background-color: var(--sage-100);
+      border-color: var(--sage-200);
+    }
+
+    .feedback-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .feedback-panel-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .feedback-body {
+      margin: 0;
+      white-space: pre-wrap;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink-primary);
+    }
+
+    /* Peer Solving */
+    .peer-selector {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .peer-choice {
+      text-align: left;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-warm);
+      background-color: var(--surface-muted);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .peer-choice:hover {
+      border-color: var(--sage-500);
+    }
+
+    .peer-choice.is-selected {
+      border-color: var(--sage-600);
+      background-color: var(--sage-100);
+    }
+
+    .peer-choice strong {
+      display: block;
+      font-size: 15px;
+      color: var(--ink-primary);
+      margin: 6px 0 4px;
+    }
+
+    .peer-choice span {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .passage-box {
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--ink-primary);
+    }
+
+    .question-callout {
+      background-color: var(--bg-sand);
+      border-left: 4px solid var(--sage-600);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .question-callout strong {
+      display: block;
+      font-size: 13px;
+      color: var(--sage-700);
+      margin-bottom: 4px;
+    }
+
+    .reference-box {
+      margin-top: 18px;
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .reference-box h3 {
+      margin: 0 0 10px;
+      font-size: 15.5px;
+      color: var(--ink-primary);
+    }
+
+    .reference-box p {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    .reference-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Reflection Comparison */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .compare-box {
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .compare-box h3 {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--sage-700);
+    }
+
+    .compare-box p {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+    }
+
+    .compare-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .inline-toast {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background-color: var(--sage-100);
+      border: 1px solid var(--sage-200);
+      color: var(--sage-700);
+    }
+
+    .inline-toast.is-warn {
+      background-color: var(--orange-100);
+      border-color: var(--orange-200);
+      color: var(--orange-700);
+    }
+
+    /* Student Google Identity Bar & File Upload */
+    .student-identity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background-color: var(--sage-100);
+      border: 1px solid var(--sage-200);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      margin-bottom: 22px;
+    }
+
+    .student-identity-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .student-avatar-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--sage-600);
+      color: #fffdf9;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .student-identity-text strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+    }
+
+    .student-identity-text span {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .file-upload-box {
+      background-color: var(--surface-muted);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .file-upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-upload-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .file-upload-meta a {
+      color: var(--sage-700);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .timing-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .history-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+
+      .hero-grid,
+      .flow-grid,
+      .roles-grid,
+      .principle-banner,
+      .form-grid-2,
+      .peer-selector,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-section {
+        padding-top: 36px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding-inline: 18px;
+      }
+
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .site-nav {
+        width: 100%;
+      }
+
+      .hero-actions .btn,
+      .stub-actions .btn {
+        width: 100%;
+      }
+
+      .stub-card {
+        padding: 24px 20px;
+      }
+    }
+
+    /* Standalone demo components use the same design tokens as the production pages. */
+    .demo-role-switch .nav-link {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .demo-role-switch .nav-link.is-active {
+      background: var(--sage-100);
+      color: var(--sage-700);
+    }
+
+    .demo-panel {
+      display: none;
+    }
+
+    .demo-panel.is-active {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .demo-result {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+    }
+
+    .demo-result.is-visible {
+      display: block;
+    }
+
+    .demo-analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .demo-chat-log {
+      display: grid;
+      gap: 8px;
+      max-height: 250px;
+      overflow: auto;
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      background: var(--bg-cream);
+    }
+
+    .demo-chat-bubble {
+      max-width: 88%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      color: var(--ink-secondary);
+      background: var(--surface-paper);
+      font-size: 13px;
+    }
+
+    .demo-chat-bubble.is-user {
+      justify-self: end;
+      color: white;
+      background: var(--sage-600);
+    }
+
+    .demo-chat-compose {
+      display: flex;
+      gap: 8px;
+    }
+
+    .demo-chat-compose input {
+      flex: 1;
+    }
+
+    .demo-peer-question {
+      padding: 14px;
+      border-left: 3px solid var(--orange-500);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      background: var(--orange-100);
+    }
+
+    .demo-peer-question p {
+      margin: 4px 0 0;
+      font-weight: 700;
+    }
+
+    .demo-progress {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--bg-sand);
+    }
+
+    .demo-progress span {
+      display: block;
+      width: 58%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--sage-600);
+      transition: width .3s ease;
+    }
+
+    .demo-status {
+      min-height: 22px;
+      color: var(--sage-700);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 7px;
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .detail-box {
+      padding: 12px;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+    }
+
+    .detail-box h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+    }
+
+    .detail-box p {
+      margin: 3px 0;
+      color: var(--ink-secondary);
+      font-size: 12px;
+    }
+
+    .feedback {
+      border-color: var(--orange-200);
+      background: var(--orange-100);
+    }
+
+    .feedback .eyebrow {
+      color: var(--orange-700);
+    }
+
+    .demo-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 50;
+      max-width: min(440px, calc(100vw - 32px));
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: white;
+      background: var(--ink-primary);
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .demo-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .demo-teacher-view[hidden] {
+      display: none !important;
+    }
+
+    .demo-student-view[hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .demo-chat-compose {
+        flex-direction: column;
+      }
+
+      .demo-analysis-grid,
+      .demo-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="진로 지문 서술형 문항 LAB 데모">
+        <span class="brand-mark">LAB</span>
+        <span class="brand-text"><span class="brand-title">진로 지문 서술형 문항 LAB</span><span class="brand-sub">고3 영어 독해와 작문 ·
+            4. Deliver Your Voice</span></span>
+      </a>
+      <nav class="site-nav demo-role-switch" aria-label="데모 화면 선택">
+        <a class="nav-link" href="#top">홈</a>
+        <button class="nav-link is-active" type="button" data-mode="student">학생 활동</button>
+        <button class="nav-link" type="button" data-mode="teacher">교사 화면</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section id="student-page" class="student-main">
+      <div class="container">
+        <div class="workspace-header">
+          <div>
+            <span class="pill-badge pill-sage">학생 활동 워크스페이스 · 1~3차시 통합 흐름</span>
+            <h1>출제자 모드 ON! 진로 지문 탐구 &amp; 서술형 LAB</h1>
+            <p>진로 지문을 등록·분석한 뒤 AI Chatbot과 대화하며 지문을 이해하고, 서술형 문항 출제·학우 문항 풀이·성찰까지 진행합니다.</p>
           </div>
-
-          <section class="api-gate-card" aria-label="데모 환경 안내">
-            <div class="api-gate-top"><div class="api-gate-title"><h2>오프라인 데모 모드</h2><span class="status-badge status-badge--waiting">예시 데이터</span></div><span class="field-hint">외부 서비스 연결 없음</span></div>
-            <p class="api-note">각 기능은 이 파일 안의 예시 데이터로 작동합니다. Firebase 저장, 실제 AI 응답, 로그인은 연결되지 않습니다.</p>
-          </section>
-
-          <section id="student-view" class="demo-student-view" aria-label="학생 활동 데모">
-        <div class="session-tabs" role="tablist" aria-label="학생 활동 단계">
-          <button class="session-tab step-tab is-active" type="button" role="tab" aria-selected="true" data-step="1"><span class="tab-step-num">1</span><span>지문 분석 · Chatbot · 문항 출제</span></button>
-          <button class="session-tab step-tab" type="button" role="tab" aria-selected="false" data-step="2"><span class="tab-step-num">2</span><span>학우 문항 풀이 · 답안 보완</span></button>
-          <button class="session-tab step-tab" type="button" role="tab" aria-selected="false" data-step="3"><span class="tab-step-num">3</span><span>학습 과정 성찰</span></button>
+          <div class="timing-pill-row"><span class="status-badge status-badge--pending">Chatbot 대화 0초</span><span
+              class="status-badge status-badge--pending">문항 작성 0초</span></div>
         </div>
 
-        <section class="demo-panel panel is-active" data-panel="1" role="tabpanel">
-          <article class="lab-card card">
-            <div class="lab-card-head card-head"><div><span class="eyebrow">1단계 · 지문 등록 및 구조 분석</span><h2>진로 지문 등록과 핵심 구조 정리</h2><p>예시 지문을 불러오고 주장, 근거, 논리 관계를 살펴봅니다.</p></div><button class="btn btn-ghost btn-sm" id="fill-sample" type="button">예시 지문 채우기</button></div>
-            <div class="form-grid-2">
-              <div class="field-group"><label class="field-label" for="career">진로 관심 분야</label><select id="career" class="form-select"><option>컴퓨터공학 / AI · 데이터</option><option>보건·의료 / 바이오</option><option>경영·경제 / 금융</option><option>교육·심리 / 인문</option><option>사회·법·행정 / 정책</option><option>건축·환경 / 에너지 공학</option><option>미디어·예술 / 콘텐츠</option></select></div>
-              <div class="field-group"><label class="field-label" for="source">지문 출처</label><input id="source" class="form-control" value="2025학년도 수능 영어 23번" /></div>
-            </div>
-            <div class="field-group"><label class="field-label" for="passage">지문 원문</label><textarea id="passage" class="form-textarea is-passage passage" placeholder="예시 지문 불러오기를 누르거나 직접 입력해 보세요."></textarea></div>
-            <div class="actions"><button class="btn btn-primary btn-sm" id="analyze" type="button">지문 구조 분석</button><span class="demo-status inline-status" id="analysis-status" aria-live="polite"></span></div>
-            <div class="demo-result result" id="analysis-result" aria-live="polite">
-              <span class="eyebrow">ANALYSIS SNAPSHOT</span><h3>지문 구조 분석 예시</h3>
-              <div class="demo-analysis-grid analysis-grid">
-                <div class="analysis-item"><strong>주장 및 요지</strong><span>AI의 가치는 더 많은 데이터를 모으는 데서 끝나지 않고, 데이터를 맥락 속에서 해석하는 데서 커진다.</span></div>
-                <div class="analysis-item"><strong>핵심 근거</strong><span>같은 수치도 수집 조건과 상황을 함께 고려해야 올바른 결론으로 이어진다.</span></div>
-                <div class="analysis-item"><strong>논리 관계</strong><span>일반적 통념 제시 → 한계 설명 → 맥락을 고려한 해석의 필요성 강조</span></div>
-                <div class="analysis-item"><strong>진로 연결</strong><span>데이터 분석가는 결과값뿐 아니라 데이터가 만들어진 배경도 설명해야 한다.</span></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="lab-card card">
-            <div class="lab-card-head card-head"><div><span class="eyebrow">GUIDED CHAT</span><h2>AI Chatbot과 지문 탐구</h2><p class="desc">질문을 입력하면 예시 기반의 안내 응답이 추가됩니다.</p></div><span class="pill-badge pill-sage">가상 응답</span></div>
-            <div class="demo-chat-log chat" id="chat-log" aria-live="polite"><div class="demo-chat-bubble bubble">안녕하세요! 지문에서 더 알고 싶은 표현이나 논리 관계를 질문해 보세요. 예: “왜 맥락이 중요해?”</div></div>
-            <form class="demo-chat-compose chat-compose" id="chat-form"><input id="chat-input" class="form-control" aria-label="Chatbot 질문" placeholder="지문에 관해 질문해 보세요" /><button class="btn btn-primary btn-sm" type="submit">질문하기</button></form>
-          </article>
-
-          <article class="lab-card card">
-            <div class="lab-card-head card-head"><div><span class="eyebrow">ITEM AUTHORING</span><h2>서술형 문항 만들기</h2><p class="desc">문항, 예시 답안, 지문 근거를 작성하고 형성 피드백을 받아 보세요.</p></div></div>
-            <div class="field-group"><label class="field-label" for="question">내가 만든 문항</label><textarea id="question" class="form-textarea short">According to the passage, why should data analysts consider the context in which data was collected?</textarea></div>
-            <div class="form-grid-2"><div class="field-group"><label class="field-label" for="sample-answer">예시 답안</label><textarea id="sample-answer" class="form-textarea short">Because the same data can lead to different conclusions depending on how and where it was collected.</textarea></div><div class="field-group"><label class="field-label" for="evidence">지문 근거</label><textarea id="evidence" class="form-textarea short">The passage explains that figures should be interpreted together with the conditions and circumstances of their collection.</textarea></div></div>
-            <div class="actions"><button class="btn btn-primary btn-sm" id="get-feedback" type="button">문항 형성 피드백 받기</button><span class="demo-status inline-status" id="author-status" aria-live="polite"></span></div>
-            <div class="demo-result result feedback" id="author-feedback"><span class="eyebrow">FORMATIVE FEEDBACK · DEMO</span><h3>잘한 점과 보완할 점</h3><ul><li>질문이 지문의 핵심 개념인 ‘데이터 수집 맥락’을 묻고 있어요.</li><li>예시 답안에 맥락이 결론에 미치는 영향이 드러납니다.</li><li>답안에 지문 속 구체적인 조건 예시를 더하면 근거가 선명해져요.</li></ul><div class="field-group" style="margin:14px 0 0"><label class="field-label" for="revision">피드백을 반영한 수정 답안</label><textarea id="revision" class="form-textarea short" placeholder="피드백을 반영해 답안을 보완해 보세요."></textarea></div><button class="btn btn-ghost btn-sm" id="save-revision" type="button">수정 내용 반영</button></div>
-          </article>
-          <div class="actions"><button class="btn btn-primary btn-sm" type="button" data-next="2">다음 단계: 학우 문항 풀기 →</button></div>
+        <section class="api-gate-card" aria-label="OpenAI API Key 연결 데모">
+          <div class="api-gate-top">
+            <div class="api-gate-title">
+              <h2>OpenAI API Key 연결 (브라우저 메모리 전용)</h2><span id="api-key-status" class="status-badge status-badge--pending">미확인 · AI 기능 잠금</span>
+            </div><span class="field-hint">사용 모델: GPT-5 계열 경량 모델 (gpt-5-mini)</span>
+          </div>
+          <form id="demo-api-form" class="api-connect-form"><input id="demo-api-key" type="password" class="form-control" placeholder="데모에서는 입력하지 않아도 됩니다" autocomplete="off"><button id="toggle-api-key" type="button" class="btn btn-ghost btn-sm">보기</button><button class="btn btn-primary btn-sm" type="submit">API Key 확인</button></form>
+          <p class="api-note">데모에서는 실제 API Key를 입력하거나 전송하지 마세요. 화면의 연결 상태는 예시로만 바뀌며, 입력 내용은 저장되지 않습니다. 실제 앱에서는 현재 탭 메모리에서만 사용되고 새로고침 시 사라집니다.</p>
         </section>
 
-        <section class="demo-panel panel" data-panel="2" role="tabpanel">
-          <article class="lab-card card">
-            <div class="lab-card-head card-head"><div><span class="eyebrow">STEP 02 · PEER SOLVING</span><h2>학우가 만든 문항 풀기</h2><p class="desc">다른 학생의 문항에 답하고, 피드백을 참고해 답안을 보완합니다.</p></div><span class="pill-badge pill-sage">3학년 2반 · 이서윤</span></div>
-            <div class="progress-row"><span>공유 문항 2개 중 1개 풀이</span><span id="peer-progress-label">풀이 진행 50%</span></div><div class="demo-progress progress"><span id="peer-progress-bar"></span></div>
-            <div class="demo-peer-question peer-question"><span class="eyebrow">CLASSMATE QUESTION</span><p>How can understanding the context of data help people make better decisions?</p></div>
-            <div class="field-group" style="margin-top:16px"><label class="field-label" for="peer-answer">나의 첫 답안</label><textarea id="peer-answer" class="form-textarea" placeholder="지문의 핵심 내용을 바탕으로 영어로 답해 보세요."></textarea></div>
-            <div class="actions"><button class="btn btn-primary btn-sm" id="submit-peer" type="button">답안 제출하고 피드백 보기</button><span class="demo-status inline-status" id="peer-status" aria-live="polite"></span></div>
-            <div class="demo-result result" id="peer-feedback"><span class="eyebrow">ANSWER FEEDBACK · DEMO</span><h3>핵심 내용 점검</h3><p style="margin:0;color:#56625b;font-size:13px">맥락을 고려하면 데이터가 수집된 조건을 이해할 수 있고, 그 결과를 상황에 맞게 해석해 더 타당한 결정을 내릴 수 있어요. 이 두 연결 고리를 답안에 담았는지 확인해 보세요.</p>
-              <div class="field-group" style="margin:14px 0 0"><label class="field-label" for="peer-revision">보완 답안</label><textarea id="peer-revision" class="form-textarea" placeholder="피드백을 반영해 답안을 다시 작성해 보세요."></textarea></div>
-              <button class="btn btn-ghost btn-sm" id="save-peer-revision" type="button">보완 답안 저장</button>
-            </div>
-          </article>
-          <div class="actions"><button class="btn btn-ghost btn-sm" type="button" data-prev="1">← 이전 단계</button><button class="btn btn-primary btn-sm" type="button" data-next="3">다음 단계: 학습 성찰 →</button></div>
-        </section>
+        <section id="student-view" class="demo-student-view" aria-label="학생 활동 데모">
+      <div class="session-tabs" role="tablist" aria-label="학생 활동 단계 선택">
+    <button class="session-tab step-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-authoring" data-step="1"><span class="tab-step-num">1</span><span>지문 분석 · Chatbot · 문항 출제</span></button>
+    <button class="session-tab step-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-solving" data-step="2"><span class="tab-step-num">2</span><span>학우 문항 풀이 · 답안 보완</span></button>
+    <button class="session-tab step-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-reflection" data-step="3"><span class="tab-step-num">3</span><span>학습 과정 성찰</span></button>
+  </div>
 
-        <section class="demo-panel panel" data-panel="3" role="tabpanel">
-          <article class="lab-card card">
-            <div class="lab-card-head card-head"><div><span class="eyebrow">STEP 03 · REFLECTION</span><h2>나의 학습 과정 돌아보기</h2><p class="desc">문항을 만들고 친구의 문항을 풀며 달라진 생각을 기록합니다.</p></div></div>
-            <div class="form-grid-2">
-              <div class="detail-box"><h3>이번 활동 요약</h3><p>진로 분야: 컴퓨터공학 / AI · 데이터</p><p>출제 문항: 1개 · 학우 문항 풀이: 1개</p><p>AI 대화: <span id="chat-count">0</span>회 · 답안 수정: <span id="revision-count">0</span>회</p></div>
-              <div class="detail-box"><h3>성찰 질문</h3><p>지문 근거를 바탕으로 문항을 만들 때 새롭게 알게 된 점은 무엇인가요?</p><p>학우의 피드백을 반영하면서 내 답안이 어떻게 달라졌나요?</p></div>
-            </div>
-            <div class="field-group" style="margin-top:16px"><label class="field-label" for="reflection">나의 성찰 기록</label><textarea id="reflection" class="form-textarea" placeholder="활동을 통해 알게 된 점과 다음에 더 잘하고 싶은 점을 적어 보세요."></textarea></div>
-            <div class="actions"><button class="btn btn-primary btn-sm" id="save-reflection" type="button">성찰 기록 저장</button><span id="reflection-status" class="demo-status inline-status" aria-live="polite"></span></div>
-          </article>
-          <div class="actions"><button class="btn btn-ghost btn-sm" type="button" data-prev="2">← 이전 단계</button><button class="btn btn-teacher btn-sm" type="button" data-open-teacher>교사 화면에서 검토 보기 →</button></div>
-        </section>
-      </section>
+  <section id="panel-authoring" class="lab-stack demo-panel panel is-active" data-panel="1" role="tabpanel" aria-labelledby="tab-authoring">
+    <article class="lab-card" aria-labelledby="passage-card-title">
+      <div class="lab-card-head">
+        <div>
+          <span class="pill-badge pill-sage">1단계 · 지문 등록 및 구조 분석</span>
+          <h2 id="passage-card-title">진로 지문 등록과 핵심 구조 정리</h2>
+          <p>진로 관심 분야와 지문 출처를 적고, 지문 원문을 직접 입력하거나 파일로 업로드한 뒤 구조를 분석해 보세요.</p>
+        </div>
+        <div class="action-group"><button id="fill-sample" type="button" class="btn btn-ghost btn-sm">예시 지문 채우기</button><span id="passage-save-badge" class="status-badge status-badge--pending">작성 중</span></div>
+      </div>
+      <form id="passage-analysis-form">
+        <div class="form-grid-2">
+          <div class="field-group"><label class="field-label" for="career">진로 관심 분야</label><select id="career" class="form-select"><option value="">관심 분야를 선택하세요</option><option value="보건·의료 / 바이오">보건·의료 / 바이오</option><option value="컴퓨터공학 / AI · 데이터">컴퓨터공학 / AI · 데이터</option><option value="경영·경제 / 금융">경영·경제 / 금융</option><option value="교육·심리 / 인문">교육·심리 / 인문</option><option value="교육 / 체육교육">교육 / 체육교육</option><option value="사회·법·행정 / 정책">사회·법·행정 / 정책</option><option value="건축·환경 / 에너지 공학">건축·환경 / 에너지 공학</option><option value="미디어·예술 / 콘텐츠">미디어·예술 / 콘텐츠</option><option value="__custom__">직접 입력</option></select></div>
+          <div class="field-group"><label class="field-label" for="source">지문 출처</label><input id="source" type="text" class="form-control" placeholder="예: 2025학년도 수능 영어 23번 / 2024년 9월 모의평가 31번" required /></div>
+        </div>
+        <div id="career-custom-group" class="field-group" hidden><label class="field-label" for="career-custom">직접 입력할 진로 분야</label><input id="career-custom" type="text" class="form-control" placeholder="예: 항공우주공학, 스포츠의학, 국제개발협력" /></div>
+        <div class="file-upload-box">
+          <div class="file-upload-row"><div><label class="field-label" for="passage-file-input">지문 원문 파일 업로드 (선택 · Firebase Storage 저장)</label><span class="field-hint" style="display:block">PDF, 텍스트(.txt), 문서 또는 이미지 파일을 선택할 수 있습니다. 단독 데모에서는 파일이 업로드되거나 저장되지 않습니다.</span></div><input id="passage-file-input" type="file" accept=".txt,.pdf,.doc,.docx,.hwp,.png,.jpg,.jpeg,.webp" /></div>
+          <div id="uploaded-file-info" class="file-upload-meta" hidden><span id="uploaded-file-name">선택된 파일 없음</span><button id="clear-file-btn" type="button" class="btn btn-ghost btn-sm">파일 선택 취소</button></div>
+        </div>
+        <div class="field-group"><label class="field-label" for="passage">지문 원문 (직접 입력 시 Firestore 저장)</label><textarea id="passage" class="form-textarea is-passage" placeholder="수능 또는 모의평가 영어 지문 원문을 직접 붙여넣어 주세요. (파일만 업로드한 경우에도 핵심 문장이나 요약을 함께 적으면 Chatbot이 더 정확하게 도와줍니다.)"></textarea></div>
+        <div class="form-grid-2">
+          <div class="field-group"><label class="field-label" for="analysis-main-idea">주장 및 요지</label><textarea id="analysis-main-idea" class="form-textarea" placeholder="글쓴이가 전달하고자 하는 핵심 주장이나 요지를 우리말로 정리해 보세요."></textarea></div>
+          <div class="field-group"><label class="field-label" for="analysis-details">세부 정보</label><textarea id="analysis-details" class="form-textarea" placeholder="핵심 주장을 뒷받침하는 구체적 사례, 개념, 조건 등을 적어 보세요."></textarea></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group"><label class="field-label" for="analysis-logic">논리적 관계</label><textarea id="analysis-logic" class="form-textarea" placeholder="원인-결과, 대조(However), 문제-해결, 조건 등 문단·문장 간 논리 흐름을 정리하세요."></textarea></div>
+          <div class="field-group"><label class="field-label" for="analysis-evidence">근거 문장 또는 단락</label><textarea id="analysis-evidence" class="form-textarea" placeholder="핵심 내용의 근거가 되는 영어 문장 또는 단락 위치를 기록하세요."></textarea></div>
+        </div>
+        <div class="card-actions"><span class="field-hint">단독 데모에서는 입력 내용이 이 화면 안에서만 사용되고 Firebase에는 저장되지 않습니다.</span><button id="save-passage-btn" type="submit" class="btn btn-primary">지문 및 분석 내용 저장하기</button></div>
+        <div id="passage-toast" class="inline-toast" hidden></div>
+      </form>
+    </article>
+
+    <article class="lab-card" aria-labelledby="chatbot-card-title">
+      <div class="lab-card-head"><div><span class="pill-badge pill-orange">2단계 · Chatbot 지문 탐구 (대화 횟수 무제한)</span><h2 id="chatbot-card-title">AI 학습 튜터와 대화하며 지문 핵심 찾기</h2><p>첫 대화 메시지를 보낸 시점부터 ‘Chatbot과의 대화 끝내기’를 누를 때까지의 대화 시간이 자동으로 기록됩니다.</p></div><div class="timing-pill-row"><span id="chat-turn-badge" class="status-badge status-badge--pending">대화 0회</span><span id="chat-duration-badge" class="status-badge status-badge--pending">대화 시간 0초</span></div></div>
+      <div id="chatbot-locked" class="locked-notice"><strong>OpenAI API Key 확인이 필요합니다</strong>상단의 <em>OpenAI API Key 연결</em> 영역에서 API Key를 확인하면 Chatbot 대화 창이 열립니다.</div>
+      <div id="chatbot-panel" hidden>
+        <div id="chat-need-passage" class="locked-notice" style="margin-bottom:14px" hidden><strong>먼저 1단계에서 지문을 저장해 주세요</strong>지문 원문과 출처를 저장하면 등록한 지문에 맞춘 질문 중심 대화를 시작할 수 있습니다.</div>
+        <div id="chat-shell" class="chat-shell">
+          <div id="chat-log" class="chat-messages demo-chat-log" aria-live="polite"><div class="demo-chat-bubble chat-bubble--bot">안녕하세요! 지문에서 궁금한 표현이나 논리를 질문해 보세요. 이 데모는 입력된 지문에 맞춘 예시 응답을 보여줍니다.</div></div>
+          <form id="chat-form" class="chat-composer"><input id="chat-input" type="text" class="form-control" placeholder="지문에 대한 내 생각이나 질문을 자유롭게 입력해 보세요 (대화 횟수 제한 없음)" autocomplete="off" /><button id="send-chat-btn" type="submit" class="btn btn-primary btn-sm">보내기</button></form>
+        </div>
+        <div class="card-actions"><span class="field-hint">문항 제작은 아래 3단계에서 언제든 시작할 수 있습니다. 대화를 마치면 대화 시간이 기록됩니다.</span><div class="action-group"><button id="reset-chat-btn" type="button" class="btn btn-ghost btn-sm" hidden>대화 새로 시작</button><button id="finish-chat-btn" type="button" class="btn btn-teacher">Chatbot과의 대화 끝내기</button></div></div>
+      </div>
+    </article>
+
+    <article id="item-authoring-card" class="lab-card" aria-labelledby="authoring-card-title">
+      <div class="lab-card-head"><div><span class="pill-badge pill-sage">3단계 · 서술형 문항 및 예시 답안 제작</span><h2 id="authoring-card-title">지문 근거 기반 서술형 문항 출제하기</h2><p>문항 유형을 선택하고 질문·예시 답안·지문 근거를 작성한 뒤 <strong>문항 답안 검토 요청</strong>을 누르면 형성 피드백과 활동 기록을 확인할 수 있습니다.</p></div><div class="action-group"><button id="reopen-chat-btn" type="button" class="btn btn-ghost btn-sm">Chatbot 다시 보기</button><span id="authoring-duration-badge" class="status-badge status-badge--pending">작성 시간 0초</span><span id="author-submit-badge" class="status-badge status-badge--pending">출제 작성 중</span></div></div>
+      <form id="authoring-form">
+        <div class="field-group"><label class="field-label" for="question-type">문항 유형</label><select id="question-type" class="form-select" required><option value="">문항 유형을 선택하세요</option><option>핵심 주장·요지 서술형</option><option>세부 정보·조건 파악 서술형</option><option>논리적 관계·인과 분석 서술형</option><option>요약문 완성·주제 서술형</option><option>지문 근거 기반 추론·적용 서술형</option></select></div>
+        <div class="field-group"><label class="field-label" for="question-prompt">서술형 질문</label><textarea id="question-prompt" class="form-textarea" placeholder="학생이 지문의 핵심 내용과 근거를 연결해 답할 수 있도록 서술형 문항 질문을 작성하세요." required></textarea></div>
+        <div class="form-grid-2"><div class="field-group"><label class="field-label" for="sample-answer">예시 답안</label><textarea id="sample-answer" class="form-textarea" placeholder="질문에 대해 기대하는 핵심 요소가 모두 담긴 예시 답안을 작성하세요." required></textarea></div><div class="field-group"><label class="field-label" for="item-evidence">지문 근거</label><textarea id="item-evidence" class="form-textarea" placeholder="예시 답안의 근거가 되는 지문 내 영어 문장이나 핵심 어구를 입력하세요." required></textarea></div></div>
+        <div class="card-actions"><div class="action-group"><button id="save-author-draft-btn" type="button" class="btn btn-ghost btn-sm">수정 이력 남기기 (임시 저장)</button><button id="request-author-review-btn" type="button" class="btn btn-teacher">문항 답안 검토 요청</button></div><button id="submit-author-item-btn" type="submit" class="btn btn-primary">문항 최종 제출</button></div>
+      </form>
+      <div id="author-feedback-panel" class="feedback-panel" hidden><div class="feedback-panel-head"><h3>출제 단계 AI 형성 피드백</h3><span class="pill-badge pill-orange">점수 미부여 · 명확성/근거/핵심요소 점검</span></div><p id="author-feedback-body" class="feedback-body"></p></div>
+      <div id="author-status-message" class="inline-toast" hidden></div>
+    </article>
+  </section>
+
+  <section id="panel-solving" class="lab-stack demo-panel panel" data-panel="2" role="tabpanel" aria-labelledby="tab-solving">
+    <article class="lab-card" aria-labelledby="peer-solving-title">
+      <div class="lab-card-head"><div><span class="pill-badge pill-sage">4단계 · 학우 문항 풀이 및 답안 보완</span><h2 id="peer-solving-title">학우의 서술형 문항 풀고 근거 보완하기</h2><p>교사가 공개 승인한 학우 문항(또는 샘플 문항)을 풀고 답안과 근거를 제출하면 풀이 단계 형성 피드백과 예시 답안을 참고해 보완할 수 있습니다.</p></div><span id="solve-status-badge" class="status-badge status-badge--pending">풀이 전</span></div>
+      <div id="peer-selector" class="peer-selector" role="group" aria-label="학우 문항 선택"></div>
+      <div id="peer-item-view">
+        <div class="eyebrow-row" style="margin-bottom:10px"><span id="peer-career-badge" class="pill-badge pill-sage"></span><span id="peer-source-badge" class="pill-badge pill-orange"></span></div>
+        <div id="peer-passage" class="passage-box"></div>
+        <div class="question-callout"><strong>출제된 서술형 질문</strong><div id="peer-question-text"></div></div>
+        <form id="solve-initial-form">
+          <div class="form-grid-2"><div class="field-group"><label class="field-label" for="solve-answer">내 풀이 답안</label><textarea id="solve-answer" class="form-textarea" placeholder="질문에 대한 나의 답안을 우리말로 작성해 보세요." required></textarea></div><div class="field-group"><label class="field-label" for="solve-evidence">내가 찾은 지문 근거</label><textarea id="solve-evidence" class="form-textarea" placeholder="답안의 근거가 되는 지문 문장 또는 핵심 어구를 적어 보세요." required></textarea></div></div>
+          <div class="card-actions"><span class="field-hint">제출 시 내 답안·근거·풀이 피드백이 이 데모 화면에서만 반영됩니다.</span><button id="submit-solve-initial-btn" type="submit" class="btn btn-primary">풀이 답안 제출</button></div>
+        </form>
+        <div id="solve-post-submit" hidden>
+          <div id="solve-feedback-locked" class="locked-notice" style="margin-top:18px"><strong>풀이 단계 AI 형성 피드백을 보려면 API Key를 확인해 주세요</strong>실제 학생 화면에서는 상단에서 OpenAI API Key를 확인하면 내 답안의 핵심 내용 포함 여부와 근거 보완 안내를 받을 수 있습니다. 단독 데모에서는 실제 AI 호출 없이 예시 답안을 참고합니다.</div>
+          <div id="solve-feedback-panel" class="feedback-panel is-solving" hidden><div class="feedback-panel-head"><h3>풀이 단계 AI 형성 피드백</h3><span class="pill-badge pill-sage">점수 미부여 · 핵심내용/근거 보완 안내</span></div><p id="solve-feedback-body" class="feedback-body"></p></div>
+          <div class="reference-box"><h3>출제자의 예시 답안 핵심 내용 &amp; 지문 근거 참고</h3><p><strong>예시 답안:</strong> <span id="peer-sample-answer"></span></p><p><strong>지문 근거:</strong> <span id="peer-sample-evidence"></span></p></div>
+          <form id="solve-revise-form" style="margin-top:20px"><div class="form-grid-2"><div class="field-group"><label class="field-label" for="solve-revised-answer">보완한 풀이 답안</label><textarea id="solve-revised-answer" class="form-textarea" placeholder="예시 답안의 핵심 내용과 피드백을 참고해 내 답안을 보완해 보세요." required></textarea></div><div class="field-group"><label class="field-label" for="solve-revised-evidence">보완한 지문 근거</label><textarea id="solve-revised-evidence" class="form-textarea" placeholder="누락되었던 근거 문장이나 연결 설명을 추가해 보세요." required></textarea></div></div><div class="card-actions"><span class="field-hint">보완된 풀이 답안도 수정 이력과 함께 반영됩니다.</span><button id="submit-solve-final-btn" type="submit" class="btn btn-teacher">보완 답안 제출</button></div></form>
+          <div id="solve-final-toast" class="inline-toast" hidden></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="panel-reflection" class="lab-stack demo-panel panel" data-panel="3" role="tabpanel" aria-labelledby="tab-reflection">
+    <article class="lab-card" aria-labelledby="reflection-title">
+      <div class="lab-card-head"><div><span class="pill-badge pill-orange">5단계 · 학습 과정 성찰</span><h2 id="reflection-title">초안·수정본·피드백을 비교하며 배움 정리하기</h2><p>내가 만든 문항과 학우 문항 풀이에서의 변화, 수정 이력 및 소요 시간을 비교하고 성찰을 저장합니다.</p></div><span id="reflection-status-badge" class="status-badge status-badge--pending">성찰 작성 전</span></div>
+      <div class="compare-grid">
+        <div class="compare-box"><h3>내 서술형 문항 · 초안 vs 수정본</h3><p><strong>문항 유형:</strong> <span id="reflect-q-type">미선택</span></p><p><strong>초안 질문:</strong> <span id="reflect-draft-q">아직 저장된 초안이 없습니다.</span></p><p><strong>현재(수정본) 질문:</strong> <span id="reflect-rev-q">아직 작성된 문항이 없습니다.</span></p><p><strong>출제 피드백 요약:</strong> <span id="reflect-author-fb">아직 출제 검토 피드백 요청 전입니다.</span></p></div>
+        <div class="compare-box"><h3>학우 문항 풀이 &amp; 활동 시간 기록</h3><p><strong>선택한 학우 문항:</strong> <span id="reflect-peer-title">아직 풀이한 문항이 없습니다.</span></p><p><strong>초기 답안:</strong> <span id="reflect-solve-init">제출 전입니다.</span></p><p><strong>보완 답안:</strong> <span id="reflect-solve-rev">보완 전입니다.</span></p><p><strong>시간 기록:</strong> <span id="reflect-timings">챗봇 대화 0초 · 문항 작성 0초</span></p></div>
+      </div>
+      <div class="stub-info-box"><h2>문항 및 답안 수정 이력</h2><ul id="reflect-history-list" class="history-list"><li>아직 기록된 수정 이력이 없습니다.</li></ul></div>
+      <form id="reflection-form">
+        <div class="field-group"><label class="field-label" for="reflection-authoring">1. 문항을 직접 만들고 피드백을 반영해 수정하면서 알게 된 점은 무엇인가요?</label><textarea id="reflection-authoring" class="form-textarea" placeholder="질문 표현이나 지문 근거 연결을 어떻게 고쳤는지 구체적으로 적어 보세요." required></textarea></div>
+        <div class="field-group"><label class="field-label" for="reflection-solving">2. 학우의 문항을 풀고 예시 답안·피드백을 참고해 내 답안을 보완하며 느낀 점은 무엇인가요?</label><textarea id="reflection-solving" class="form-textarea" placeholder="처음 답안에서 부족했던 핵심 내용이나 근거를 어떻게 채웠는지 정리해 보세요." required></textarea></div>
+        <div class="field-group"><label class="field-label" for="reflection-career">3. 단원 4. Deliver Your Voice와 나의 진로 관심 분야를 연결해 한 줄로 소감을 남겨 보세요.</label><textarea id="reflection-career" class="form-textarea" placeholder="지문을 읽고 질문을 만들며 진로에 대해 새롭게 생각한 점을 적어 보세요."></textarea></div>
+        <div class="card-actions"><span class="field-hint">단독 데모에서는 성찰 기록이 이 화면 안에서만 반영됩니다.</span><button id="save-reflection-btn" type="submit" class="btn btn-primary">성찰 기록 저장 (Firestore 반영)</button></div><div id="reflection-toast" class="inline-toast" hidden></div>
+      </form>
+    </article>
+  </section>
+</section>
 
       </div>
-      </section>
-      <section id="teacher-view" class="demo-teacher-view" aria-label="교사 모니터링 데모" hidden>
-        <div class="teacher-dashboard">
-          <aside class="teacher-sidebar">
-            <section class="teacher-account-card">
-              <span class="teacher-kicker">TEACHER ACCOUNT</span>
-              <div class="teacher-account-row"><span class="teacher-avatar">교</span><div class="teacher-account-copy"><strong>교사 데모</strong><span>sample.teacher@class.lab</span></div></div>
-              <span class="teacher-admin-badge">데모 계정</span>
-            </section>
-            <section class="teacher-filter-card">
-              <div class="teacher-section-heading"><div><span class="teacher-kicker">FILTERS</span><h2>활동 필터</h2></div><button class="text-button" id="reset-filters" type="button">초기화</button></div>
-              <label class="filter-label" for="class-filter">학급</label><select id="class-filter" class="teacher-input"><option value="all">모든 학급</option><option>3학년 2반</option><option>3학년 4반</option></select>
-              <label class="filter-label" for="student-search">학생 검색</label><input id="student-search" class="teacher-input" type="search" placeholder="이름 또는 이메일" />
-              <label class="filter-label" for="activity-filter">활동 유형</label><select id="activity-filter" class="teacher-input"><option value="all">모든 활동</option><option>문항 제작</option><option>학우 문항 풀이</option></select>
-              <div class="filter-label date-filter-label"><span>활동 날짜</span><span class="filter-count">2일</span></div><p class="filter-hint">기록이 있는 날짜만 표시됩니다.</p><span class="status-badge status-badge--pending">오늘 · 2건</span>
-            </section>
-          </aside>
-          <section class="teacher-activity-panel">
-            <div class="teacher-panel-header"><div><span class="teacher-kicker">STUDENT ACTIVITY</span><h1>활동 기록</h1></div><button class="btn btn-ghost btn-sm" id="refresh-list" type="button">새로고침</button></div>
-            <p class="activity-summary">예시 학생 활동 2건</p>
-            <div class="activity-list">
-              <button class="demo-activity-card activity-card is-selected" type="button" data-activity="seo-yun"><span class="activity-card-top"><strong class="activity-card-name">이서윤</strong><time class="activity-card-time">오늘 14:20</time></span><span class="activity-card-bottom"><span class="activity-type-tag">문항 제작</span><span class="review-status-tag is-pending">검토 대기</span></span></button>
-              <button class="demo-activity-card activity-card" type="button" data-activity="min-jun"><span class="activity-card-top"><strong class="activity-card-name">박민준</strong><time class="activity-card-time">오늘 13:48</time></span><span class="activity-card-bottom"><span class="activity-type-tag">학우 문항 풀이</span><span class="review-status-tag is-approved">풀이 완료</span></span></button>
+    </section>
+    <section id="teacher-view" class="demo-teacher-view" aria-label="교사 모니터링 데모" hidden>
+      <div class="teacher-dashboard">
+        <aside class="teacher-sidebar">
+          <section class="teacher-account-card">
+            <span class="teacher-kicker">TEACHER ACCOUNT</span>
+            <div class="teacher-account-row"><span class="teacher-avatar">교</span>
+              <div class="teacher-account-copy"><strong>교사 데모</strong><span>sample.teacher@class.lab</span></div>
             </div>
+            <span class="teacher-admin-badge">데모 계정</span>
           </section>
-          <section class="teacher-detail-panel">
-            <div class="detail-heading"><div><span class="teacher-kicker" id="teacher-detail-kicker">STUDENT &amp; PASSAGE</span><h2 id="teacher-detail-title">이서윤 · 지문 분석 및 문항 제작</h2><p>3학년 2반 · 오늘 14:20</p></div><span id="review-status" class="review-status-tag is-pending">검토 대기</span></div>
-            <div id="teacher-detail" class="detail-columns demo-teacher-detail">
-              <div class="detail-column">
-                <section class="detail-card"><span class="detail-card-label">STUDENT &amp; PASSAGE</span><h3>학생 및 지문</h3><dl class="student-meta"><div><dt>학급</dt><dd>3학년 2반</dd></div><div><dt>진로 분야</dt><dd>컴퓨터공학 / AI · 데이터</dd></div><div><dt>지문 출처</dt><dd>2025학년도 수능 영어 23번</dd></div></dl><h4>지문 분석</h4><div class="analysis-list"><div class="analysis-item"><strong>주장 및 요지</strong><span>데이터는 수집 맥락과 함께 해석해야 타당한 결론에 이를 수 있음.</span></div><div class="analysis-item"><strong>논리 관계</strong><span>통념 제시 → 한계 설명 → 맥락 해석의 필요성</span></div></div></section>
-                <section class="detail-card"><span class="detail-card-label">CHATBOT PROCESS</span><h3>Chatbot 대화</h3><div class="transcript-message is-assistant"><strong>학생 질문</strong><p>왜 데이터의 맥락이 중요한가요?</p></div><div class="transcript-message"><strong>예시 응답</strong><p>같은 수치도 수집 조건에 따라 의미가 달라질 수 있기 때문입니다.</p></div></section>
-              </div>
-              <div class="detail-column">
-                <section class="detail-card"><span class="detail-card-label">STUDENT AUTHORING</span><h3>학생 문항</h3><div class="content-block">Why should data analysts consider the context in which data was collected?</div><h4>예시 답안</h4><div class="content-block">The same data can lead to different conclusions depending on how and where it was collected.</div><h4>지문 근거</h4><div class="content-block">The passage explains that figures should be interpreted together with the conditions and circumstances of their collection.</div><h4>출제 단계 피드백</h4><div class="content-block">핵심을 잘 묻는 문항입니다. 구체적인 수집 조건의 예를 답안에 연결해 보세요.</div></section>
-                <section class="detail-card"><span class="detail-card-label">PEER SOLVING &amp; REVISION</span><h3>풀이 및 수정 이력</h3><div class="peer-solve-item"><strong>학우 문항 풀이</strong><p>답안 제출 후 맥락과 의사결정의 관계를 보완함.</p></div><div class="revision-item"><strong>답안 수정 · 14:36</strong><p>피드백을 반영해 지문 근거를 구체화함.</p></div></section>
-                <section class="detail-card review-card"><span class="detail-card-label">TEACHER REVIEW</span><h3>교사 검토</h3><label class="filter-label" for="teacher-feedback">학생에게 전달할 피드백</label><textarea id="teacher-feedback" class="teacher-input teacher-textarea" rows="4">핵심 내용을 잘 묻는 문항입니다. 답안에 지문 속 수집 조건의 예를 구체적으로 연결하면 근거가 더욱 분명해지겠습니다.</textarea><label class="filter-label" for="teacher-status">검토 상태</label><select id="teacher-status" class="teacher-input"><option value="pending">검토 대기</option><option value="revision">보완 요청</option><option value="approved">공개 승인</option></select><div class="review-actions"><span id="review-message" role="status"></span><button class="btn btn-teacher btn-sm" id="save-review" type="button">검토 저장</button></div></section>
-              </div>
+          <section class="teacher-filter-card">
+            <div class="teacher-section-heading">
+              <div><span class="teacher-kicker">FILTERS</span>
+                <h2>활동 필터</h2>
+              </div><button class="text-button" id="reset-filters" type="button">초기화</button>
             </div>
+            <label class="filter-label" for="class-filter">학급</label><select id="class-filter" class="teacher-input">
+              <option value="all">모든 학급</option>
+              <option>3학년 2반</option>
+              <option>3학년 4반</option>
+            </select>
+            <label class="filter-label" for="student-search">학생 검색</label><input id="student-search"
+              class="teacher-input" type="search" placeholder="이름 또는 이메일" />
+            <label class="filter-label" for="activity-filter">활동 유형</label><select id="activity-filter"
+              class="teacher-input">
+              <option value="all">모든 활동</option>
+              <option>문항 제작</option>
+              <option>학우 문항 풀이</option>
+            </select>
+            <div class="filter-label date-filter-label"><span>활동 날짜</span><span class="filter-count">2일</span></div>
+            <p class="filter-hint">기록이 있는 날짜만 표시됩니다.</p><span class="status-badge status-badge--pending">오늘 · 2건</span>
           </section>
-        </div>
-      </section></main>
-    <footer class="site-footer"><div class="container footer-inner"><span>진로 지문 서술형 문항 LAB · 단독 실행 데모 · 예시 데이터 사용</span><span>외부 API·Firebase 연결 없음</span></div></footer>
-    <div class="demo-toast toast" id="toast" role="status" aria-live="polite"></div>
+        </aside>
+        <section class="teacher-activity-panel">
+          <div class="teacher-panel-header">
+            <div><span class="teacher-kicker">STUDENT ACTIVITY</span>
+              <h1>활동 기록</h1>
+            </div><button class="btn btn-ghost btn-sm" id="refresh-list" type="button">새로고침</button>
+          </div>
+          <p class="activity-summary">예시 학생 활동 2건</p>
+          <div class="activity-list">
+            <button class="demo-activity-card activity-card is-selected" type="button" data-activity="seo-yun"><span
+                class="activity-card-top"><strong class="activity-card-name">이서윤</strong><time
+                  class="activity-card-time">오늘 14:20</time></span><span class="activity-card-bottom"><span
+                  class="activity-type-tag">문항 제작</span><span class="review-status-tag is-pending">검토
+                  대기</span></span></button>
+            <button class="demo-activity-card activity-card" type="button" data-activity="min-jun"><span
+                class="activity-card-top"><strong class="activity-card-name">박민준</strong><time
+                  class="activity-card-time">오늘 13:48</time></span><span class="activity-card-bottom"><span
+                  class="activity-type-tag">학우 문항 풀이</span><span class="review-status-tag is-approved">풀이
+                  완료</span></span></button>
+          </div>
+        </section>
+        <section class="teacher-detail-panel">
+          <div class="detail-heading">
+            <div><span class="teacher-kicker" id="teacher-detail-kicker">STUDENT &amp; PASSAGE</span>
+              <h2 id="teacher-detail-title">이서윤 · 지문 분석 및 문항 제작</h2>
+              <p>3학년 2반 · 오늘 14:20</p>
+            </div><span id="review-status" class="review-status-tag is-pending">검토 대기</span>
+          </div>
+          <div id="teacher-detail" class="detail-columns demo-teacher-detail">
+            <div class="detail-column">
+              <section class="detail-card"><span class="detail-card-label">STUDENT &amp; PASSAGE</span>
+                <h3>학생 및 지문</h3>
+                <dl class="student-meta">
+                  <div>
+                    <dt>학급</dt>
+                    <dd>3학년 2반</dd>
+                  </div>
+                  <div>
+                    <dt>진로 분야</dt>
+                    <dd>컴퓨터공학 / AI · 데이터</dd>
+                  </div>
+                  <div>
+                    <dt>지문 출처</dt>
+                    <dd>2025학년도 수능 영어 23번</dd>
+                  </div>
+                </dl>
+                <h4>지문 분석</h4>
+                <div class="analysis-list">
+                  <div class="analysis-item"><strong>주장 및 요지</strong><span>데이터는 수집 맥락과 함께 해석해야 타당한 결론에 이를 수 있음.</span>
+                  </div>
+                  <div class="analysis-item"><strong>논리 관계</strong><span>통념 제시 → 한계 설명 → 맥락 해석의 필요성</span></div>
+                </div>
+              </section>
+              <section class="detail-card"><span class="detail-card-label">CHATBOT PROCESS</span>
+                <h3>Chatbot 대화</h3>
+                <div class="transcript-message is-assistant"><strong>학생 질문</strong>
+                  <p>왜 데이터의 맥락이 중요한가요?</p>
+                </div>
+                <div class="transcript-message"><strong>예시 응답</strong>
+                  <p>같은 수치도 수집 조건에 따라 의미가 달라질 수 있기 때문입니다.</p>
+                </div>
+              </section>
+            </div>
+            <div class="detail-column">
+              <section class="detail-card"><span class="detail-card-label">STUDENT AUTHORING</span>
+                <h3>학생 문항</h3>
+                <div class="content-block">Why should data analysts consider the context in which data was collected?
+                </div>
+                <h4>예시 답안</h4>
+                <div class="content-block">The same data can lead to different conclusions depending on how and where it
+                  was collected.</div>
+                <h4>지문 근거</h4>
+                <div class="content-block">The passage explains that figures should be interpreted together with the
+                  conditions and circumstances of their collection.</div>
+                <h4>출제 단계 피드백</h4>
+                <div class="content-block">핵심을 잘 묻는 문항입니다. 구체적인 수집 조건의 예를 답안에 연결해 보세요.</div>
+              </section>
+              <section class="detail-card"><span class="detail-card-label">PEER SOLVING &amp; REVISION</span>
+                <h3>풀이 및 수정 이력</h3>
+                <div class="peer-solve-item"><strong>학우 문항 풀이</strong>
+                  <p>답안 제출 후 맥락과 의사결정의 관계를 보완함.</p>
+                </div>
+                <div class="revision-item"><strong>답안 수정 · 14:36</strong>
+                  <p>피드백을 반영해 지문 근거를 구체화함.</p>
+                </div>
+              </section>
+              <section class="detail-card review-card"><span class="detail-card-label">TEACHER REVIEW</span>
+                <h3>교사 검토</h3><label class="filter-label" for="teacher-feedback">학생에게 전달할 피드백</label><textarea
+                  id="teacher-feedback" class="teacher-input teacher-textarea"
+                  rows="4">핵심 내용을 잘 묻는 문항입니다. 답안에 지문 속 수집 조건의 예를 구체적으로 연결하면 근거가 더욱 분명해지겠습니다.</textarea><label
+                  class="filter-label" for="teacher-status">검토 상태</label><select id="teacher-status"
+                  class="teacher-input">
+                  <option value="pending">검토 대기</option>
+                  <option value="revision">보완 요청</option>
+                  <option value="approved">공개 승인</option>
+                </select>
+                <div class="review-actions"><span id="review-message" role="status"></span><button
+                    class="btn btn-teacher btn-sm" id="save-review" type="button">검토 저장</button></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner"><span>진로 지문 서술형 문항 LAB · 단독 실행 데모 · 예시 데이터 사용</span><span>외부 API·Firebase 연결
+        없음</span></div>
+  </footer>
+  <div class="demo-toast toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script>
-      (() => {
-        const samplePassage = 'Artificial intelligence can process vast amounts of information, but more data does not always lead to better decisions. A number becomes meaningful only when it is interpreted in relation to the conditions under which it was collected. For example, a change in test scores may reflect not only student learning but also differences in the testing environment. Therefore, responsible data analysts examine the context behind the numbers before drawing conclusions.'
-        const $ = (id) => document.getElementById(id)
-        let chatCount = 0
-        let revisionCount = 0
-        let toastTimer
-        const toast = (message) => {
-          const el = $('toast')
-          el.textContent = message
-          el.classList.add('is-visible')
-          clearTimeout(toastTimer)
-          toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2400)
-        }
-        const selectStep = (step) => {
-          document.querySelectorAll('.step-tab').forEach((tab) => {
-            const active = tab.dataset.step === String(step)
-            tab.classList.toggle('is-active', active)
-            tab.setAttribute('aria-selected', String(active))
-          })
-          document.querySelectorAll('.panel').forEach((panel) => panel.classList.toggle('is-active', panel.dataset.panel === String(step)))
-          window.scrollTo({ top: document.querySelector('.session-tabs').offsetTop - 86, behavior: 'smooth' })
-        }
-        document.querySelectorAll('.step-tab').forEach((tab) => tab.addEventListener('click', () => selectStep(tab.dataset.step)))
-        document.querySelectorAll('[data-next]').forEach((button) => button.addEventListener('click', () => selectStep(button.dataset.next)))
-        document.querySelectorAll('[data-prev]').forEach((button) => button.addEventListener('click', () => selectStep(button.dataset.prev)))
-        document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => {
-          const teacher = button.dataset.mode === 'teacher'
-          document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('is-active', b === button))
-          $('student-page').hidden = teacher
-          $('teacher-view').hidden = !teacher
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        }))
-        $('fill-sample').addEventListener('click', () => {
-          $('passage').value = samplePassage
-          $('analysis-status').textContent = '예시 지문을 불러왔어요.'
-          toast('예시 지문을 입력했어요.')
-        })
-        $('analyze').addEventListener('click', () => {
-          if (!$('passage').value.trim()) {
-            $('passage').value = samplePassage
-            $('analysis-status').textContent = '예시 지문으로 분석 결과를 보여드려요.'
-          } else $('analysis-status').textContent = '예시 분석이 준비됐어요.'
-          $('analysis-result').classList.add('is-visible')
-        })
-        $('chat-form').addEventListener('submit', (event) => {
-          event.preventDefault()
-          const input = $('chat-input')
-          const question = input.value.trim()
-          if (!question) { input.focus(); return }
-          const log = $('chat-log')
-          const userBubble = document.createElement('div')
-          userBubble.className = 'demo-chat-bubble is-user'
-          userBubble.textContent = question
-          const botBubble = document.createElement('div')
-          botBubble.className = 'demo-chat-bubble'
-          botBubble.textContent = /왜|중요|맥락|context/i.test(question)
-            ? '지문은 같은 수치도 수집된 조건과 상황에 따라 의미가 달라질 수 있다고 설명해요. 그래서 분석가는 숫자만 보는 대신, 데이터가 만들어진 배경까지 살펴야 더 타당한 결론을 내릴 수 있습니다.'
-            : '좋은 질문이에요. 이 지문은 데이터의 양보다 그것이 만들어진 조건을 함께 살펴야 한다는 점을 강조합니다. 해당 생각을 뒷받침하는 문장을 찾아보세요.'
-          log.append(userBubble, botBubble)
-          input.value = ''
-          log.scrollTop = log.scrollHeight
-          chatCount += 1
-          $('chat-count').textContent = chatCount
-        })
-        $('get-feedback').addEventListener('click', () => {
-          $('author-feedback').classList.add('is-visible')
-          $('author-status').textContent = '피드백을 확인해 보세요.'
-        })
-        $('save-revision').addEventListener('click', () => {
-          const revision = $('revision').value.trim()
-          if (!revision) { $('revision').focus(); toast('수정 답안을 먼저 작성해 주세요.'); return }
-          revisionCount += 1
-          $('revision-count').textContent = revisionCount
-          $('author-status').textContent = '수정 답안이 반영됐어요.'
-          toast('피드백 반영 내용을 저장했어요.')
-        })
-        $('submit-peer').addEventListener('click', () => {
-          const answer = $('peer-answer').value.trim()
-          if (!answer) { $('peer-answer').focus(); toast('답안을 작성한 뒤 제출해 주세요.'); return }
-          $('peer-feedback').classList.add('is-visible')
-          $('peer-status').textContent = '답안을 제출했어요. 핵심 내용을 확인해 보세요.'
-          $('peer-revision').value = answer
-          $('peer-progress-bar').style.width = '100%'
-          $('peer-progress-label').textContent = '풀이 완료 100%'
-        })
-        $('save-peer-revision').addEventListener('click', () => {
-          if (!$('peer-revision').value.trim()) { $('peer-revision').focus(); toast('보완 답안을 작성해 주세요.'); return }
-          revisionCount += 1
-          $('revision-count').textContent = revisionCount
-          $('peer-status').textContent = '보완 답안을 저장했어요.'
-          toast('보완 답안을 저장했어요.')
-        })
-        $('save-reflection').addEventListener('click', () => {
-          if (!$('reflection').value.trim()) { $('reflection').focus(); toast('성찰 내용을 한 줄 이상 적어 주세요.'); return }
-          $('reflection-status').textContent = '성찰 기록을 저장했어요.'
-          toast('성찰 기록을 저장했어요.')
-        })
-        document.querySelectorAll('[data-open-teacher]').forEach((button) => button.addEventListener('click', () => {
-          document.querySelector('[data-mode="teacher"]').click()
-        }))
-        $('save-review').addEventListener('click', () => {
-          const status = $('teacher-status').value
-          const label = status === 'approved' ? '공개 승인' : status === 'revision' ? '보완 요청' : '검토 대기'
-          $('review-status').textContent = label
-          $('review-status').classList.toggle('is-approved', status === 'approved')
-          $('review-status').classList.toggle('is-pending', status !== 'approved')
-          $('review-message').textContent = '검토 내용과 상태를 반영했어요.'
-          toast(`교사 검토를 저장했어요 · ${label}`)
-        })
-        document.querySelectorAll('[data-activity]').forEach((button) => button.addEventListener('click', () => {
-          document.querySelectorAll('[data-activity]').forEach((row) => row.classList.toggle('is-selected', row === button))
-          if (button.dataset.activity === 'min-jun') {
-            $('teacher-detail-kicker').textContent = 'PEER SOLVING · 박민준'
-            $('teacher-detail-title').textContent = '박민준 · 학우 문항 풀이'
-            toast('박민준의 풀이 기록을 선택했어요. 예시 상세는 검토 화면으로 표시됩니다.')
-          } else {
-            $('teacher-detail-kicker').textContent = 'STUDENT & PASSAGE'
-            $('teacher-detail-title').textContent = '이서윤 · 지문 분석 및 문항 제작'
-          }
-        }))
-        $('refresh-list').addEventListener('click', () => toast('예시 활동 목록을 새로고침했어요.'))
-        const applyFilters = () => {
-          const search = $('student-search').value.trim().toLowerCase()
-          const selectedClass = $('class-filter').value
-          const activity = $('activity-filter').value
-          document.querySelectorAll('[data-activity]').forEach((row) => {
-            const isSeo = row.dataset.activity === 'seo-yun'
-            const matchesSearch = !search || row.textContent.toLowerCase().includes(search)
-            const matchesClass = selectedClass === 'all' || (isSeo ? selectedClass === '3학년 2반' : selectedClass === '3학년 4반')
-            const matchesActivity = activity === 'all' || (isSeo ? activity === '문항 제작' : activity === '학우 문항 풀이')
-            row.hidden = !(matchesSearch && matchesClass && matchesActivity)
-          })
-        }
-        $('student-search').addEventListener('input', applyFilters)
-        $('class-filter').addEventListener('change', applyFilters)
-        $('activity-filter').addEventListener('change', applyFilters)
-        $('reset-filters').addEventListener('click', () => {
-          $('class-filter').value = 'all'
-          $('student-search').value = ''
-          $('activity-filter').value = 'all'
-          applyFilters()
-        })
-      })()
-    </script>
-  </body>
+  <script>
+    (() => {
+      const samplePassage = 'Instructors of physical activities often focus more on the activities themselves than on the participants who perform them. People may believe that training our bodies is unrelated to training our minds. However, participants’ minds determine their attitudes and level of effort toward physical development. In usual practice, instructors may just tell their participants to exercise regularly, warm up before exercising, or use a particular strategy. However, it is not sufficient for instructors to expect participants to blindly follow their directions in physical activities. Instructors must raise participants’ awareness of how these activities enhance their physical performance. For example, an instructor could explicitly explain how warming up before exercising improves their performances. If participants understand the principles of these activities, it enables them to gradually take fuller ownership of their own development.'
+      const peerSamples = [
+        { id:'peer-ai-ethics', author:'학우 A (샘플 문항)', career:'컴퓨터공학 / AI 윤리', source:'학급 공유 샘플 · 2025학년도 대비 진로 지문', passage:`As autonomous recommendation systems increasingly shape what citizens read and purchase, transparency is often proposed as the primary safeguard against algorithmic bias. Yet simply publishing a model's source code rarely empowers ordinary users, because technical complexity turns openness into a mere formality. Meaningful accountability demands "interpretability in context"—explaining why a specific decision was made for an individual user and offering clear channels to contest automated outcomes. Without practical explainability, algorithmic transparency risks protecting platforms from criticism rather than protecting the public from unfairness.`, question:'필자가 단순한 소스 코드 공개(단순 투명성)만으로는 알고리즘 편향을 막기 어렵다고 보는 이유와, 대신 요구하는 핵심 조건 두 가지를 지문 근거를 바탕으로 우리말로 서술하시오.', answer:'기술적 복잡성 때문에 일반 사용자에게는 소스 코드 공개가 형식적인 절차에 그치기 때문이다. 따라서 필자는 개별 사용자에게 특정 결정이 내려진 이유를 설명하는 맥락 속 해석 가능성과, 자동화된 결과를 이의 제기할 수 있는 명확한 경로 제공이 필요하다고 본다.', evidence:'because technical complexity turns openness into a mere formality / explaining why a specific decision was made for an individual user and offering clear channels to contest automated outcomes' },
+        { id:'peer-urban-design', author:'학우 B (샘플 문항)', career:'건축·도시공학 / 환경', source:'학급 공유 샘플 · 진로 연계 영어 독해', passage:`Many cities invest heavily in planting street trees to lower summer temperatures and reduce energy demand. While tree canopies undeniably cool shaded pavements, poorly planned planting along narrow streets with heavy traffic can trap vehicle exhaust beneath the leaves, temporarily worsening air quality at pedestrian height. Urban ecologists therefore emphasize that green infrastructure must be designed alongside airflow modeling and traffic management rather than treated as an isolated cosmetic upgrade.`, question:'도심 가로수 조성이 보행자 높이의 대기질에 예상치 못한 부작용을 일으킬 수 있는 조건을 밝히고, 도시 생태학자들이 제안하는 설계 방향을 지문에 근거하여 서술하시오.', answer:'교통량이 많은 좁은 도로에 가로수를 무계획적으로 심으면 나뭇잎 아래에 차량 배기가스가 갇혀 보행자 높이의 대기질이 일시적으로 나빠질 수 있다. 이에 도시 생태학자들은 녹지 기반 시설을 단순한 미관 개선이 아니라 공기 흐름 모델링 및 교통 관리와 함께 설계해야 한다고 강조한다.', evidence:'poorly planned planting along narrow streets with heavy traffic can trap vehicle exhaust beneath the leaves / green infrastructure must be designed alongside airflow modeling and traffic management' }
+      ];
+      const $=id=>document.getElementById(id); let chatCount=0, chatStart=0, authorStart=0, revisionCount=0, selected=peerSamples[0], toastTimer;
+      const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('is-visible'),2400)};
+      const seconds=ms=>`${Math.max(0,Math.floor(ms/1000))}초`;
+      const reflectHistory=(text)=>{const list=$('reflect-history-list');if(revisionCount===0)list.innerHTML='';revisionCount++;const li=document.createElement('li');li.textContent=`수정 ${revisionCount} · ${text}`;list.prepend(li)};
+      const selectStep=n=>{document.querySelectorAll('.step-tab').forEach(t=>{const a=t.dataset.step===String(n);t.classList.toggle('is-active',a);t.setAttribute('aria-selected',String(a))});document.querySelectorAll('.demo-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.panel===String(n)))};
+      const sampleTitle=s=>`${s.author} · ${s.career}`;
+      const choosePeer=s=>{selected=s;document.querySelectorAll('[data-peer-sample]').forEach(b=>b.classList.toggle('is-selected',b.dataset.peerSample===s.id));$('peer-career-badge').textContent=s.career;$('peer-source-badge').textContent=s.source;$('peer-passage').textContent=s.passage;$('peer-question-text').textContent=s.question;$('peer-sample-answer').textContent=s.answer;$('peer-sample-evidence').textContent=s.evidence;$('solve-initial-form').hidden=false;$('solve-post-submit').hidden=true;$('solve-answer').value='';$('solve-evidence').value='';$('solve-revised-answer').value='';$('solve-revised-evidence').value='';$('solve-status-badge').textContent='풀이 전';$('solve-status-badge').className='status-badge status-badge--pending';$('reflect-peer-title').textContent=`${sampleTitle(s)} (${s.career})`; $('reflect-solve-init').textContent='제출 전입니다.';$('reflect-solve-rev').textContent='보완 전입니다.'};
+      peerSamples.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='peer-choice';b.dataset.peerSample=s.id;b.innerHTML=`<span class="pill-badge pill-sage"></span><strong></strong><span></span>`;b.children[0].textContent=s.author;b.children[1].textContent=s.career;b.children[2].textContent=s.source;b.addEventListener('click',()=>choosePeer(s));$('peer-selector').append(b)});choosePeer(selected);
+      document.querySelectorAll('.step-tab').forEach(b=>b.addEventListener('click',()=>selectStep(b.dataset.step)));document.querySelectorAll('[data-next],[data-prev]').forEach(b=>b.addEventListener('click',()=>selectStep(b.dataset.next||b.dataset.prev)));
+      document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const teacher=b.dataset.mode==='teacher';document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('is-active',x===b));$('student-page').hidden=teacher;$('teacher-view').hidden=!teacher;window.scrollTo({top:0,behavior:'smooth'})}));
+      $('demo-api-form').addEventListener('submit',e=>{e.preventDefault();$('demo-api-key').value='';$('api-key-status').textContent='데모 연결 예시 · 실제 API 미연결';$('api-key-status').className='status-badge status-badge--waiting';$('chatbot-locked').hidden=true;$('chatbot-panel').hidden=false;$('chat-need-passage').hidden=!(!$('passage').value.trim());toast('데모 상태만 변경했어요. 실제 API에는 연결되지 않습니다.')});$('toggle-api-key').addEventListener('click',()=>{$('demo-api-key').type=$('demo-api-key').type==='password'?'text':'password';$('toggle-api-key').textContent=$('demo-api-key').type==='password'?'보기':'숨기기'});
+      $('fill-sample').addEventListener('click',()=>{$('career').value='교육 / 체육교육';$('source').value='2027학년도 6월 모의평가';$('passage').value=samplePassage;$('analysis-main-idea').value='신체 활동 지도자는 지시를 따르게 하는 데 그치지 않고 활동의 원리와 신체 발달 효과를 설명해 학습자가 자신의 발달을 주도하도록 도와야 한다.';$('analysis-details').value='참여자의 마음가짐과 노력은 신체 발달에 영향을 준다. 준비운동이 수행 능력을 높이는 이유를 설명하면 학습자가 활동의 효과를 이해할 수 있다.';$('analysis-logic').value='통념 제시 → 기존 지시 중심 지도의 한계 → 활동 원리 설명의 필요성 → 학습자의 주도성 향상';$('analysis-evidence').value='“Instructors must raise participants’ awareness of how these activities enhance their physical performance.”';toast('예시 지문과 분석 내용을 입력했어요.')});
+      $('passage-analysis-form').addEventListener('submit',e=>{e.preventDefault();$('passage-save-badge').textContent='저장됨 · 데모';$('passage-save-badge').className='status-badge status-badge--ready';$('chat-need-passage').hidden=true;$('passage-toast').hidden=false;$('passage-toast').textContent='데모 화면에 지문과 분석 내용이 반영됐어요. Firebase에는 저장되지 않습니다.';toast('지문을 데모 화면에 반영했어요.')});
+      $('passage-file-input').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;$('uploaded-file-info').hidden=false;$('uploaded-file-name').textContent=f.name;if(f.name.toLowerCase().endsWith('.txt')){const reader=new FileReader();reader.onload=()=>{$('passage').value=reader.result};reader.readAsText(f)}});$('clear-file-btn').addEventListener('click',()=>{$('passage-file-input').value='';$('uploaded-file-info').hidden=true});
+      $('chat-form').addEventListener('submit',e=>{e.preventDefault();const input=$('chat-input'),q=input.value.trim();if(!q)return;if(!chatStart)chatStart=Date.now();const log=$('chat-log');for(const [cls,txt] of [['demo-chat-bubble is-user',q],['demo-chat-bubble','지문은 활동의 방법을 지시하는 데 그치지 말고, 그 활동이 수행 능력에 어떤 도움을 주는지 학습자가 이해해야 한다고 설명해요.']]){const d=document.createElement('div');d.className=cls;d.textContent=txt;log.append(d)}input.value='';log.scrollTop=log.scrollHeight;chatCount++;$('chat-turn-badge').textContent=`대화 ${chatCount}회`;$('chat-duration-badge').textContent=`대화 시간 ${seconds(Date.now()-chatStart)}`});$('finish-chat-btn').addEventListener('click',()=>{if(chatStart)$('chat-duration-badge').textContent=`대화 시간 ${seconds(Date.now()-chatStart)}`;chatStart=0;toast('대화 시간을 기록했어요.')});$('reset-chat-btn').addEventListener('click',()=>{$('chat-log').innerHTML='';chatCount=0;$('chat-turn-badge').textContent='대화 0회'});$('reopen-chat-btn').addEventListener('click',()=>{$('chatbot-panel').hidden=false;$('chatbot-locked').hidden=true;$('chatbot-card-title').scrollIntoView({behavior:'smooth',block:'center'})});
+      const authorFields=['question-type','question-prompt','sample-answer','item-evidence'];authorFields.forEach(id=>$(id).addEventListener('input',()=>{if(!authorStart)authorStart=Date.now();$('authoring-duration-badge').textContent=`작성 시간 ${seconds(Date.now()-authorStart)}`}));$('save-author-draft-btn').addEventListener('click',()=>{const q=$('question-prompt').value.trim()||'아직 작성된 문항이 없습니다.';$('reflect-q-type').textContent=$('question-type').value||'미선택';$('reflect-draft-q').textContent=q;reflectHistory('문항 초안 저장');toast('문항 초안을 수정 이력에 반영했어요.')});$('request-author-review-btn').addEventListener('click',()=>{if(!$('question-prompt').value.trim()){toast('서술형 질문을 먼저 작성해 주세요.');return}$('author-feedback-body').textContent='질문이 지문의 핵심을 묻고 있습니다. 예시 답안에 핵심 조건을 모두 담고, 근거 문장이 답안의 각 요소를 뒷받침하는지 확인해 보세요. 데모용 피드백입니다.';$('author-feedback-panel').hidden=false;$('author-status-message').hidden=false;$('author-status-message').textContent='예시 형성 피드백을 표시했습니다.';$('reflect-author-fb').textContent='핵심 요소와 지문 근거를 구체적으로 연결하라는 예시 피드백';reflectHistory('출제 피드백 확인');toast('예시 피드백을 표시했어요.')});$('authoring-form').addEventListener('submit',e=>{e.preventDefault();$('author-submit-badge').textContent='제출 완료 · 데모';$('author-submit-badge').className='status-badge status-badge--ready';$('reflect-q-type').textContent=$('question-type').value;$('reflect-rev-q').textContent=$('question-prompt').value;reflectHistory('문항 최종 제출');toast('문항을 데모 화면에 제출했어요.')});
+      $('solve-initial-form').addEventListener('submit',e=>{e.preventDefault();$('solve-initial-form').hidden=true;$('solve-post-submit').hidden=false;$('solve-status-badge').textContent='풀이 제출 완료';$('solve-status-badge').className='status-badge status-badge--waiting';$('reflect-solve-init').textContent=$('solve-answer').value;$('solve-revised-answer').value=$('solve-answer').value;$('solve-revised-evidence').value=$('solve-evidence').value;reflectHistory(`${selected.author} 문항 풀이 제출`);toast('답안과 근거를 제출했어요. 예시 답안·근거를 확인해 보세요.')});$('solve-revise-form').addEventListener('submit',e=>{e.preventDefault();$('solve-status-badge').textContent='보완 답안 저장 완료';$('solve-status-badge').className='status-badge status-badge--ready';$('reflect-solve-rev').textContent=$('solve-revised-answer').value;reflectHistory('학우 문항 답안 및 근거 보완');toast('보완 답안과 근거를 기록했어요.')});
+      $('reflection-form').addEventListener('submit',e=>{e.preventDefault();$('reflection-status-badge').textContent='성찰 저장 완료 · 데모';$('reflection-status-badge').className='status-badge status-badge--ready';$('reflection-toast').hidden=false;$('reflection-toast').textContent='성찰 내용이 이 데모 화면에 반영됐어요. Firestore에는 저장되지 않습니다.';toast('성찰을 데모 화면에 저장했어요.')});
+      $('save-review').addEventListener('click',()=>{const s=$('teacher-status').value,l=s==='approved'?'공개 승인':s==='revision'?'보완 요청':'검토 대기';$('review-status').textContent=l;$('review-message').textContent='예시 검토 상태를 반영했어요.';toast(`교사 검토 예시 · ${l}`)});document.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-activity]').forEach(x=>x.classList.toggle('is-selected',x===b));$('teacher-detail-title').textContent=b.dataset.activity==='min-jun'?'박민준 · 학우 문항 풀이':'이서윤 · 지문 분석 및 문항 제작'}));$('refresh-list').addEventListener('click',()=>toast('예시 활동 목록을 새로고침했어요.'));
+    })()
+  </script></body>
+
 </html>
