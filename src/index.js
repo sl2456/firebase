@@ -30,11 +30,11 @@ function updateAccessByAuth(user) {
   $('auth-logged-out-view').hidden = isSignedIn
   $('auth-logged-in-view').hidden = !isSignedIn
 
-  // Google 로그인 완료 시에만 학생 활동 및 교사 화면 버튼/링크 노출
+  // Main action buttons follow auth state; header links remain available as entry points.
   $('hero-auth-actions').hidden = !isSignedIn
   $('hero-teacher-btn').hidden = !isAdmin
-  $('nav-student').hidden = !isSignedIn
-  $('nav-teacher').hidden = !isAdmin
+  $('nav-student').hidden = false
+  $('nav-teacher').hidden = false
   // Keep the role cards available as entry points; each destination handles its own access gate.
   $('role-student-btn').hidden = false
   $('role-teacher-btn').hidden = false
