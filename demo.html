@@ -2486,7 +2486,9 @@
             <label class="filter-label" for="class-filter">학급</label><select id="class-filter" class="teacher-input">
               <option value="all">모든 학급</option>
               <option>3학년 2반</option>
+              <option>3학년 3반</option>
               <option>3학년 4반</option>
+              <option>3학년 5반</option>
             </select>
             <label class="filter-label" for="student-search">학생 검색</label><input id="student-search"
               class="teacher-input" type="search" placeholder="이름 또는 이메일" />
@@ -2496,8 +2498,8 @@
               <option>문항 제작</option>
               <option>학우 문항 풀이</option>
             </select>
-            <div class="filter-label date-filter-label"><span>활동 날짜</span><span class="filter-count">2일</span></div>
-            <p class="filter-hint">기록이 있는 날짜만 표시됩니다.</p><span class="status-badge status-badge--pending">오늘 · 2건</span>
+            <div class="filter-label date-filter-label"><span>활동 날짜</span><span class="filter-count">5일</span></div>
+            <p class="filter-hint">기록이 있는 날짜만 표시됩니다.</p><span id="teacher-count-badge" class="status-badge status-badge--pending">학생 15명</span>
           </section>
         </aside>
         <section class="teacher-activity-panel">
@@ -2506,25 +2508,14 @@
               <h1>활동 기록</h1>
             </div><button class="btn btn-ghost btn-sm" id="refresh-list" type="button">새로고침</button>
           </div>
-          <p class="activity-summary">예시 학생 활동 2건</p>
-          <div class="activity-list">
-            <button class="demo-activity-card activity-card is-selected" type="button" data-activity="seo-yun"><span
-                class="activity-card-top"><strong class="activity-card-name">이서윤</strong><time
-                  class="activity-card-time">오늘 14:20</time></span><span class="activity-card-bottom"><span
-                  class="activity-type-tag">문항 제작</span><span class="review-status-tag is-pending">검토
-                  대기</span></span></button>
-            <button class="demo-activity-card activity-card" type="button" data-activity="min-jun"><span
-                class="activity-card-top"><strong class="activity-card-name">박민준</strong><time
-                  class="activity-card-time">오늘 13:48</time></span><span class="activity-card-bottom"><span
-                  class="activity-type-tag">학우 문항 풀이</span><span class="review-status-tag is-approved">풀이
-                  완료</span></span></button>
-          </div>
+          <p id="activity-summary" class="activity-summary">학생 15명 · 현재 학생 1명 + 학우 14명</p>
+          <div id="teacher-activity-list" class="activity-list" aria-label="학생 15명의 활동 목록"></div>
         </section>
         <section class="teacher-detail-panel">
           <div class="detail-heading">
             <div><span class="teacher-kicker" id="teacher-detail-kicker">STUDENT &amp; PASSAGE</span>
               <h2 id="teacher-detail-title">이서윤 · 지문 분석 및 문항 제작</h2>
-              <p>3학년 2반 · 오늘 14:20</p>
+              <p id="teacher-detail-time">3학년 2반 · 오늘 14:20</p>
             </div><span id="review-status" class="review-status-tag is-pending">검토 대기</span>
           </div>
           <div id="teacher-detail" class="detail-columns demo-teacher-detail">
@@ -2534,55 +2525,48 @@
                 <dl class="student-meta">
                   <div>
                     <dt>학급</dt>
-                    <dd>3학년 2반</dd>
+                    <dd id="teacher-class">3학년 2반</dd>
                   </div>
                   <div>
                     <dt>진로 분야</dt>
-                    <dd>컴퓨터공학 / AI · 데이터</dd>
+                    <dd id="teacher-career">교육 / 체육교육</dd>
                   </div>
                   <div>
                     <dt>지문 출처</dt>
-                    <dd>2025학년도 수능 영어 23번</dd>
+                    <dd id="teacher-source">2027학년도 6월 모의평가</dd>
                   </div>
                 </dl>
-                <h4>지문 분석</h4>
-                <div class="analysis-list">
-                  <div class="analysis-item"><strong>주장 및 요지</strong><span>데이터는 수집 맥락과 함께 해석해야 타당한 결론에 이를 수 있음.</span>
-                  </div>
-                  <div class="analysis-item"><strong>논리 관계</strong><span>통념 제시 → 한계 설명 → 맥락 해석의 필요성</span></div>
-                </div>
+                <h4>등록 지문</h4><div id="teacher-passage" class="content-block">지문 내용</div>
               </section>
               <section class="detail-card"><span class="detail-card-label">CHATBOT PROCESS</span>
                 <h3>Chatbot 대화</h3>
                 <div class="transcript-message is-assistant"><strong>학생 질문</strong>
-                  <p>왜 데이터의 맥락이 중요한가요?</p>
+                  <p id="teacher-chat-question">활동의 원리를 설명하는 것이 왜 중요한가요?</p>
                 </div>
                 <div class="transcript-message"><strong>예시 응답</strong>
-                  <p>같은 수치도 수집 조건에 따라 의미가 달라질 수 있기 때문입니다.</p>
+                  <p id="teacher-chat-answer">원리를 이해하면 참여자가 자신의 발달을 더 주도적으로 이끌 수 있기 때문입니다.</p>
                 </div>
               </section>
             </div>
             <div class="detail-column">
               <section class="detail-card"><span class="detail-card-label">STUDENT AUTHORING</span>
                 <h3>학생 문항</h3>
-                <div class="content-block">Why should data analysts consider the context in which data was collected?
+                <div id="teacher-question" class="content-block">Why should instructors explain the principles behind physical activities?
                 </div>
                 <h4>예시 답안</h4>
-                <div class="content-block">The same data can lead to different conclusions depending on how and where it
-                  was collected.</div>
+                <div id="teacher-answer" class="content-block">Understanding the principles helps participants take greater ownership of their development.</div>
                 <h4>지문 근거</h4>
-                <div class="content-block">The passage explains that figures should be interpreted together with the
-                  conditions and circumstances of their collection.</div>
+                <div id="teacher-evidence" class="content-block">“If participants understand the principles of these activities, it enables them to gradually take fuller ownership of their own development.”</div>
                 <h4>출제 단계 피드백</h4>
-                <div class="content-block">핵심을 잘 묻는 문항입니다. 구체적인 수집 조건의 예를 답안에 연결해 보세요.</div>
+                <div id="teacher-feedback-summary" class="content-block">지문에 제시된 활동 원리와 자기주도성의 관계를 답안에서 구체적으로 설명해 보세요.</div>
               </section>
               <section class="detail-card"><span class="detail-card-label">PEER SOLVING &amp; REVISION</span>
                 <h3>풀이 및 수정 이력</h3>
                 <div class="peer-solve-item"><strong>학우 문항 풀이</strong>
-                  <p>답안 제출 후 맥락과 의사결정의 관계를 보완함.</p>
+                  <p id="teacher-solving-summary">초기 답안에서 활동 원리에 관한 지문 근거를 보완함.</p>
                 </div>
                 <div class="revision-item"><strong>답안 수정 · 14:36</strong>
-                  <p>피드백을 반영해 지문 근거를 구체화함.</p>
+                  <p id="teacher-revision-summary">피드백을 반영해 활동의 원리와 학습자 주도성의 연결을 구체화함.</p>
                 </div>
               </section>
               <section class="detail-card review-card"><span class="detail-card-label">TEACHER REVIEW</span>
@@ -2641,127 +2625,127 @@
       'the institutions which sustain them increasingly depend on public and corporate funding / audiences ... prize the experiential, risk-loaded and one-time event quality they afford.',
   },
   {
-    id: 'peer-virtual-education',
-    author: '가상 샘플 1',
+    id: 'peer-education',
+    author: '학우 3 (샘플 문항)',
     career: '교육·심리 / 교육공학',
-    source: '가상 진로 지문 샘플 · 교육공학',
-    passage: `Digital learning platforms can record how students respond to practice questions, but a large record of clicks does not automatically explain what a learner understands. When teachers use the data to identify recurring errors and provide timely, specific guidance, students can revise their strategies before misconceptions become habits. Learning analytics is most useful when it supports a teacher’s judgment and gives students a clear next step, rather than reducing learning to a single score.`,
+    source: '학급 공유 샘플 · 교육공학 진로 지문',
+    passage: `Digital learning platforms can record how students respond to practice questions, but a large collection of clicks does not automatically explain what a learner understands. A student may answer quickly because a concept is familiar, or because the student guessed without reading carefully. Teachers therefore need to interpret platform data alongside classroom conversations, written work, and the goals of a lesson. When they notice the same misconception appearing in several answers, they can offer timely guidance and choose a new example that addresses the source of confusion. Students can then revise their strategies before an error becomes a habit. Learning analytics is most useful when it supports a teacher’s judgment and gives learners a practical next step. Reducing learning to a single score may hide progress, effort, and the different ways students reach understanding.`,
     question: 'Explain when learning analytics can improve student learning and why it should not replace teachers’ judgment.',
     answer: 'Learning analytics helps when teachers use patterns in students’ errors to give timely, specific guidance and a clear next step. It should support, rather than replace, teachers’ judgment because click records alone cannot show what a student truly understands.',
     evidence: '“identify recurring errors and provide timely, specific guidance” / “supports a teacher’s judgment”',
   },
   {
-    id: 'peer-virtual-renewable-energy',
-    author: '가상 샘플 2',
+    id: 'peer-renewable-energy',
+    author: '학우 4 (샘플 문항)',
     career: '건축·환경 / 에너지 공학',
-    source: '가상 진로 지문 샘플 · 에너지 공학',
-    passage: `Solar and wind power produce electricity without burning fuel, yet their output changes with the weather and time of day. A reliable low-carbon grid therefore needs more than additional generating capacity: storage, flexible demand, and connections between regions can help balance periods of surplus and shortage. Planning these systems together allows renewable energy to serve communities more consistently.`,
+    source: '학급 공유 샘플 · 에너지 공학 진로 지문',
+    passage: `Solar and wind power can generate electricity without burning fuel, but the amount they produce changes with weather and time of day. A sunny afternoon may create more electricity than a community needs, while a calm evening can reduce wind generation just as households begin using more power. Adding more renewable generators is therefore only one part of building a reliable low-carbon grid. Batteries and other forms of storage can save surplus electricity for later use, while flexible demand can shift some activities to hours when supply is plentiful. Connections between regions also allow areas with different weather patterns to share power. These measures work best when planners consider them together rather than treating each technology as a separate solution. Coordinated planning can reduce shortages, limit wasted energy, and help renewable sources serve communities more consistently.`,
     question: 'Why does a low-carbon electricity grid need storage, flexible demand, and regional connections in addition to renewable generation?',
     answer: 'Solar and wind output varies with weather and time, so storage, flexible demand, and regional connections help balance surplus and shortages and make electricity supply more reliable.',
     evidence: '“their output changes with the weather and time of day” / “help balance periods of surplus and shortage”',
   },
   {
-    id: 'peer-virtual-urban-design',
-    author: '가상 샘플 3',
+    id: 'peer-urban-design',
+    author: '학우 5 (샘플 문항)',
     career: '건축·환경 / 도시공학',
-    source: '가상 진로 지문 샘플 · 도시공학',
-    passage: `A shaded street can feel cooler in summer, but planting trees without considering the shape of a road may restrict airflow. In narrow streets with heavy traffic, this can keep exhaust close to pedestrians. Urban designers can gain the benefits of trees while reducing this risk by studying wind patterns and coordinating planting with traffic management.`,
+    source: '학급 공유 샘플 · 도시공학 진로 지문',
+    passage: `Street trees can make sidewalks more comfortable by providing shade and lowering surface temperatures during hot weather. Their benefits, however, depend on how they are placed. In a narrow street lined with tall buildings, a dense canopy may slow the movement of air. If many vehicles pass through the same space, exhaust can remain near the ground where pedestrians breathe. Removing trees would sacrifice shade and other environmental benefits, so urban designers must consider several goals at once. They can study local wind patterns, the height and width of buildings, traffic volume, and the spacing of trees before choosing a planting plan. Coordinating greenery with traffic management can reduce pollution exposure while keeping streets cooler. Effective urban design treats trees as part of a larger system rather than as a decorative addition.`,
     question: 'Under what condition can street trees worsen air quality for pedestrians, and how can urban designers reduce this risk?',
     answer: 'Trees planted along narrow, heavily trafficked streets can restrict airflow and trap exhaust near pedestrians. Designers can study wind patterns and coordinate tree placement with traffic management.',
     evidence: '“In narrow streets with heavy traffic, this can keep exhaust close to pedestrians” / “studying wind patterns and coordinating planting with traffic management”',
   },
   {
-    id: 'peer-virtual-public-health',
-    author: '가상 샘플 4',
+    id: 'peer-public-health',
+    author: '학우 6 (샘플 문항)',
     career: '보건·의료 / 공중보건',
-    source: '가상 진로 지문 샘플 · 공중보건',
-    passage: `Public health campaigns often share the same advice with everyone, even though people face different barriers to following it. A message about exercise, for example, may be less useful to someone who lacks a safe place to walk than to someone with access to parks. Health professionals can make guidance more effective by learning about local conditions and designing practical options with the communities they serve.`,
+    source: '학급 공유 샘플 · 공중보건 진로 지문',
+    passage: `Public health campaigns often share the same advice with everyone, even though people face different barriers to following it. A recommendation to exercise outdoors, for example, may be difficult for someone who lives far from a safe park or has limited time after work. Advice about healthy food may also overlook the cost and availability of ingredients in a particular neighborhood. Repeating a message more loudly does not remove these practical obstacles. Health professionals can make guidance more useful by first learning about local conditions and listening to the people affected. They might work with community groups to identify safe walking routes, offer flexible activity programs, or connect families with nearby food resources. The central aim is not to lower health goals but to make them achievable in everyday life. Public guidance is more likely to support lasting change when communities help shape the options offered to them.`,
     question: 'Why can identical public health advice be ineffective for some people, and what approach does the passage recommend?',
     answer: 'People face different local barriers, so identical advice may not be practical for everyone. Health professionals should understand local conditions and work with communities to develop feasible options.',
     evidence: '“people face different barriers to following it” / “designing practical options with the communities they serve”',
   },
   {
-    id: 'peer-virtual-psychology',
-    author: '가상 샘플 5',
+    id: 'peer-psychology',
+    author: '학우 7 (샘플 문항)',
     career: '교육·심리 / 심리학',
-    source: '가상 진로 지문 샘플 · 심리학',
-    passage: `People often set ambitious goals but struggle to act on them when daily routines become busy. Behavioral researchers have found that linking a desired action to a specific cue can make follow-through easier: a person might decide to review vocabulary immediately after breakfast. This plan reduces the need to make the same decision repeatedly, although it works best when the cue and action are realistic.`,
+    source: '학급 공유 샘플 · 심리학 진로 지문',
+    passage: `People often set ambitious goals but find it difficult to act on them when daily routines become busy. A person may intend to study every evening, yet spend time deciding when to begin and what to do first. Behavioral researchers describe a simple planning strategy: connect a desired action to a specific cue that already occurs in daily life. Someone might decide to review vocabulary immediately after breakfast or take a short walk after finishing work. The cue makes the next action easier to remember and reduces the need to make the same decision repeatedly. This approach does not remove every obstacle, and an unrealistic plan can quickly be abandoned. A useful cue should be easy to notice, while the action should fit the person’s schedule and abilities. By making intentions more concrete, people can turn a broad goal into a repeatable routine.`,
     question: 'How can linking an action to a specific cue help people follow through on a goal, and what condition makes this strategy more effective?',
     answer: 'A specific cue reminds a person when to act and reduces repeated decision-making. The strategy is more effective when the cue and planned action are realistic.',
     evidence: '“linking a desired action to a specific cue can make follow-through easier” / “works best when the cue and action are realistic”',
   },
   {
-    id: 'peer-virtual-economics',
-    author: '가상 샘플 6',
+    id: 'peer-economics',
+    author: '학우 8 (샘플 문항)',
     career: '경영·경제 / 행동경제학',
-    source: '가상 진로 지문 샘플 · 행동경제학',
-    passage: `A small change in how choices are presented can influence decisions without removing any options. For instance, placing reusable cups near a café entrance may make them easier to notice than disposable cups. Such design choices can encourage a behavior, but they do not guarantee it; people still need clear information and the freedom to choose differently.`,
+    source: '학급 공유 샘플 · 행동경제학 진로 지문',
+    passage: `A small change in how choices are presented can influence decisions without removing any options. A café, for instance, might place reusable cups near its entrance and disposable cups farther inside. Customers would still be free to choose either one, but the more visible option may be selected more often simply because it is easier to notice. Researchers call this kind of arrangement a choice design: it changes the setting in which people decide rather than forcing a particular outcome. Businesses can use it to make lower-waste habits more convenient, though the effect depends on price, comfort, and customer needs. A reusable cup that is difficult to carry or more expensive may not be chosen despite its prominent position. Clear information and the freedom to choose remain important. Small design changes can guide behavior, but they do not guarantee it or replace broader solutions.`,
     question: 'How can the placement of reusable cups influence customer behavior, and what are the limits of this approach?',
     answer: 'Making reusable cups more visible and convenient can encourage customers to choose them. However, this design does not guarantee the choice, so people still need information and freedom to decide.',
     evidence: '“make them easier to notice than disposable cups” / “they do not guarantee it”',
   },
   {
-    id: 'peer-virtual-architecture',
-    author: '가상 샘플 7',
+    id: 'peer-architecture',
+    author: '학우 9 (샘플 문항)',
     career: '건축·환경 / 건축학',
-    source: '가상 진로 지문 샘플 · 건축학',
-    passage: `When an old building no longer serves its original purpose, demolition is not the only option. Reusing its structure can preserve familiar places and avoid some of the material and energy costs of building from scratch. Successful adaptation still requires careful inspection, because a building’s new use must meet current safety needs and fit the surrounding community.`,
+    source: '학급 공유 샘플 · 건축학 진로 지문',
+    passage: `When an old building no longer serves its original purpose, demolition is not the only possible response. Architects may adapt the structure for housing, offices, community services, or cultural activities. Reuse can preserve a familiar place and reduce some of the material and energy costs associated with constructing a new building. It may also retain local history that residents value. However, an attractive façade does not guarantee that a structure is suitable for a new use. Architects must inspect its foundations, materials, access routes, and systems before proposing changes. A former warehouse, for example, may need safer exits and improved lighting before it can welcome the public. The design should also respond to the surrounding neighborhood rather than treating the building as an isolated object. Careful adaptation can combine environmental benefits with community needs when safety and local context guide the process.`,
     question: 'What are two potential benefits of adapting an old building, and what must designers assess before doing so?',
     answer: 'Adapting a building can preserve a familiar place and reduce the material and energy costs of new construction. Designers must inspect whether it can meet current safety requirements and suit the community.',
     evidence: '“preserve familiar places and avoid some of the material and energy costs” / “meet current safety needs and fit the surrounding community”',
   },
   {
-    id: 'peer-virtual-law',
-    author: '가상 샘플 8',
+    id: 'peer-law',
+    author: '학우 10 (샘플 문항)',
     career: '사회·법·행정 / 법학',
-    source: '가상 진로 지문 샘플 · 법학',
-    passage: `Automated systems can help public agencies process applications more quickly, but speed alone does not make a decision fair. If applicants cannot learn why a system rejected their case or correct inaccurate information, errors may be difficult to challenge. Agencies should provide understandable explanations and a human review process so that efficiency does not weaken accountability.`,
+    source: '학급 공유 샘플 · 법학 진로 지문',
+    passage: `Automated systems can help public agencies process applications more quickly, but speed alone does not make a decision fair. A program might sort requests for housing or financial support using information from several databases. If an address is outdated or a record belongs to someone else, an applicant could be rejected for the wrong reason. The problem becomes harder to solve when people cannot learn which information influenced the result or how to correct it. Agencies therefore need procedures that make automated decisions understandable and open to review. Applicants should be able to ask for an explanation, submit corrected information, and request that a trained person reconsider a disputed case. These safeguards do not require agencies to abandon useful technology. Instead, they help ensure that efficiency does not weaken accountability or prevent people from exercising their rights.`,
     question: 'Why is speed alone insufficient to make automated public decisions fair, and what safeguards does the passage propose?',
     answer: 'A fast system can still make errors that applicants cannot identify or challenge. Agencies should explain decisions clearly and provide human review so applicants can correct information and contest outcomes.',
     evidence: '“cannot learn why a system rejected their case or correct inaccurate information” / “understandable explanations and a human review process”',
   },
   {
-    id: 'peer-virtual-media',
-    author: '가상 샘플 9',
+    id: 'peer-media',
+    author: '학우 11 (샘플 문항)',
     career: '미디어·예술 / 미디어 콘텐츠',
-    source: '가상 진로 지문 샘플 · 미디어 콘텐츠',
-    passage: `A photograph shared online may appear to document an event, yet its meaning can change when it is cropped or separated from its original date and location. Before reposting a striking image, readers can search for earlier versions and compare reports from independent sources. These checks do not remove every uncertainty, but they make it harder for misleading context to spread unnoticed.`,
+    source: '학급 공유 샘플 · 미디어 콘텐츠 진로 지문',
+    passage: `A photograph shared online may appear to document an event, yet its meaning can change when it is cropped or separated from its original date and location. A picture of a crowded street, for example, might be presented as evidence of a recent protest even if it was taken years earlier in another country. Readers can pause before reposting a striking image and search for earlier versions using a reverse-image service. They can also compare the caption with reports from independent news organizations and check whether the location and date match. These steps take time, and no single search can answer every question. Still, checking the image’s history makes it harder for misleading context to spread unnoticed. Media literacy therefore involves more than judging whether a photograph looks convincing; it also requires asking who shared it, when it was made, and what information may have been left out.`,
     question: 'How can cropping or removing context make an online photograph misleading, and what steps can readers take before sharing it?',
     answer: 'Cropping or removing the date and location can change how viewers interpret an image. Readers should look for earlier versions and compare independent reports before reposting it.',
     evidence: '“its meaning can change when it is cropped or separated from its original date and location” / “search for earlier versions and compare reports from independent sources”',
   },
   {
-    id: 'peer-virtual-agriculture',
-    author: '가상 샘플 10',
+    id: 'peer-agriculture',
+    author: '학우 12 (샘플 문항)',
     career: '보건·의료 / 생명과학·농업',
-    source: '가상 진로 지문 샘플 · 생명과학·농업',
-    passage: `Fields planted with a single crop can be efficient to manage, but relying on one variety may leave a harvest vulnerable to a disease or changing weather. Maintaining different crop varieties preserves traits that could help plants withstand future stresses. Farmers and researchers can protect this resource by growing diverse crops and storing seeds with accurate records of their origins.`,
+    source: '학급 공유 샘플 · 생명과학·농업 진로 지문',
+    passage: `Fields planted with a single crop variety can be efficient to manage, but relying on one type may leave an entire harvest vulnerable to a disease or changing weather. If every plant shares the same weakness, a new pest or a long period of heat can damage production across a wide area. Maintaining different crop varieties preserves traits that may help plants withstand future stresses. Some varieties tolerate drought, while others resist particular insects or grow well in poor soil. Farmers and researchers can protect this resource by growing diverse crops and storing seeds in collections with accurate records of their origins. These records allow future breeders to identify useful traits and understand where a seed came from. Preserving agricultural diversity does not mean rejecting efficient farming; it gives communities more options when conditions change and supports the long-term resilience of food production.`,
     question: 'Why can relying on a single crop variety put a harvest at risk, and how can farmers and researchers protect useful plant diversity?',
     answer: 'A single variety may be vulnerable to disease or changing weather. Growing diverse crops and storing seeds with records of their origins helps preserve traits that may be useful in the future.',
     evidence: '“relying on one variety may leave a harvest vulnerable to a disease or changing weather” / “growing diverse crops and storing seeds with accurate records of their origins”',
   },
   {
-    id: 'peer-virtual-data-science',
-    author: '가상 샘플 11',
+    id: 'peer-data-science',
+    author: '학우 13 (샘플 문항)',
     career: '컴퓨터공학 / AI·데이터',
-    source: '가상 진로 지문 샘플 · AI·데이터',
-    passage: `A predictive model may perform well on the data used to build it but make poorer predictions for people whose experiences were rarely represented. Testing a model across different groups can reveal these gaps before a system is widely used. Developers should then improve the data and keep monitoring results, because fairness cannot be established through a single test alone.`,
+    source: '학급 공유 샘플 · AI·데이터 진로 지문',
+    passage: `A predictive model may perform well on the data used to build it but make poorer predictions for people whose experiences were rarely represented. A hiring tool trained mainly on past applications from one industry, for example, may overlook qualified candidates with different career paths. Testing an algorithm across groups can reveal performance gaps before a system is widely used. Developers can then examine whether the training data is incomplete, whether labels reflect past bias, or whether the model relies on features unrelated to the decision. Improving the data is only one step: systems should also be monitored after release because populations and conditions change over time. Fairness cannot be established through a single test or a promise from a developer. It requires repeated evaluation, clear documentation, and a way for affected people to report problems and seek review.`,
     question: 'Why might a predictive model perform poorly for some groups, and what ongoing steps can developers take to improve fairness?',
     answer: 'Groups with few examples in the training data may be poorly represented, leading to weaker predictions. Developers should test performance across groups, improve the data, and continue monitoring results.',
     evidence: '“people whose experiences were rarely represented” / “improve the data and keep monitoring results”',
   },
   {
-    id: 'peer-virtual-design',
-    author: '가상 샘플 12',
+    id: 'peer-design',
+    author: '학우 14 (샘플 문항)',
     career: '미디어·예술 / 서비스 디자인',
-    source: '가상 진로 지문 샘플 · 서비스 디자인',
-    passage: `A public information website may contain accurate instructions and still be difficult to use. Long paragraphs, unfamiliar terms, and poor contrast can prevent visitors from finding the action they need. Designers can improve access by testing pages with people who have different needs and revising the layout based on where users hesitate or make mistakes.`,
+    source: '학급 공유 샘플 · 서비스 디자인 진로 지문',
+    passage: `A public information website may contain accurate instructions and still be difficult to use. Visitors who need to renew a permit or find emergency support may have little time to search through long paragraphs. Unfamiliar terms, low contrast, and buttons that are hard to identify can prevent people from completing an important task, especially on a small phone screen or with assistive technology. Designers should not assume that a page is accessible simply because it works on their own computer. They can invite people with different ages, languages, and abilities to try common tasks, then observe where users hesitate or make mistakes. The team can revise labels, contrast, and page order based on that evidence and test the changes again. Clear design helps more people reach the information they need without requiring them to learn how the organization is structured.`,
     question: 'Why can an accurate information website still be difficult to use, and how can designers improve its accessibility?',
     answer: 'Unfamiliar language, dense text, or low contrast can prevent users from finding important actions. Designers should test the site with people who have different needs and revise it based on observed difficulties.',
     evidence: '“Long paragraphs, unfamiliar terms, and poor contrast can prevent visitors from finding the action they need” / “testing pages with people who have different needs”',
   },
 ];
-            const $=id=>document.getElementById(id); let chatCount=0, chatStart=0, authorStart=0, revisionCount=0, selected=peerSamples[0], toastTimer;
+                  const $=id=>document.getElementById(id); let chatCount=0, chatStart=0, authorStart=0, revisionCount=0, selected=peerSamples[0], toastTimer;
       const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('is-visible'),2400)};
       const seconds=ms=>`${Math.max(0,Math.floor(ms/1000))}초`;
       const reflectHistory=(text)=>{const list=$('reflect-history-list');if(revisionCount===0)list.innerHTML='';revisionCount++;const li=document.createElement('li');li.textContent=`수정 ${revisionCount} · ${text}`;list.prepend(li)};
@@ -2779,8 +2763,22 @@
       const authorFields=['question-type','question-prompt','sample-answer','item-evidence'];authorFields.forEach(id=>$(id).addEventListener('input',()=>{if(!authorStart)authorStart=Date.now();$('authoring-duration-badge').textContent=`작성 시간 ${seconds(Date.now()-authorStart)}`}));$('save-author-draft-btn').addEventListener('click',()=>{const q=$('question-prompt').value.trim()||'아직 작성된 문항이 없습니다.';$('reflect-q-type').textContent=$('question-type').value||'미선택';$('reflect-draft-q').textContent=q;reflectHistory('문항 초안 저장');toast('문항 초안을 수정 이력에 반영했어요.')});$('request-author-review-btn').addEventListener('click',()=>{if(!$('question-prompt').value.trim()){toast('서술형 질문을 먼저 작성해 주세요.');return}$('author-feedback-body').textContent='질문이 지문의 핵심을 묻고 있습니다. 예시 답안에 핵심 조건을 모두 담고, 근거 문장이 답안의 각 요소를 뒷받침하는지 확인해 보세요. 데모용 피드백입니다.';$('author-feedback-panel').hidden=false;$('author-status-message').hidden=false;$('author-status-message').textContent='예시 형성 피드백을 표시했습니다.';$('reflect-author-fb').textContent='핵심 요소와 지문 근거를 구체적으로 연결하라는 예시 피드백';reflectHistory('출제 피드백 확인');toast('예시 피드백을 표시했어요.')});$('authoring-form').addEventListener('submit',e=>{e.preventDefault();$('author-submit-badge').textContent='제출 완료 · 데모';$('author-submit-badge').className='status-badge status-badge--ready';$('reflect-q-type').textContent=$('question-type').value;$('reflect-rev-q').textContent=$('question-prompt').value;reflectHistory('문항 최종 제출');toast('문항을 데모 화면에 제출했어요.')});
       $('solve-initial-form').addEventListener('submit',e=>{e.preventDefault();$('solve-initial-form').hidden=true;$('solve-post-submit').hidden=false;$('solve-status-badge').textContent='풀이 제출 완료';$('solve-status-badge').className='status-badge status-badge--waiting';$('reflect-solve-init').textContent=$('solve-answer').value;$('solve-revised-answer').value=$('solve-answer').value;$('solve-revised-evidence').value=$('solve-evidence').value;reflectHistory(`${selected.author} 문항 풀이 제출`);toast('답안과 근거를 제출했어요. 예시 답안·근거를 확인해 보세요.')});$('solve-revise-form').addEventListener('submit',e=>{e.preventDefault();$('solve-status-badge').textContent='보완 답안 저장 완료';$('solve-status-badge').className='status-badge status-badge--ready';$('reflect-solve-rev').textContent=$('solve-revised-answer').value;reflectHistory('학우 문항 답안 및 근거 보완');toast('보완 답안과 근거를 기록했어요.')});
       $('reflection-form').addEventListener('submit',e=>{e.preventDefault();$('reflection-status-badge').textContent='성찰 저장 완료 · 데모';$('reflection-status-badge').className='status-badge status-badge--ready';$('reflection-toast').hidden=false;$('reflection-toast').textContent='성찰 내용이 이 데모 화면에 반영됐어요. Firestore에는 저장되지 않습니다.';toast('성찰을 데모 화면에 저장했어요.')});
-      $('save-review').addEventListener('click',()=>{const s=$('teacher-status').value,l=s==='approved'?'공개 승인':s==='revision'?'보완 요청':'검토 대기';$('review-status').textContent=l;$('review-message').textContent='예시 검토 상태를 반영했어요.';toast(`교사 검토 예시 · ${l}`)});document.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-activity]').forEach(x=>x.classList.toggle('is-selected',x===b));$('teacher-detail-title').textContent=b.dataset.activity==='min-jun'?'박민준 · 학우 문항 풀이':'이서윤 · 지문 분석 및 문항 제작'}));$('refresh-list').addEventListener('click',()=>toast('예시 활동 목록을 새로고침했어요.'));
-    })()
+      const classNames=['3학년 2반','3학년 2반','3학년 2반','3학년 3반','3학년 3반','3학년 3반','3학년 4반','3학년 4반','3학년 4반','3학년 4반','3학년 5반','3학년 5반','3학년 5반','3학년 5반'];
+      const studentNames=['박민준','김하은','정우진','최서연','윤지호','한예린','오지훈','강민서','조현우','임수빈','배도윤','신유나','황지민','장현서'];
+      const dates=['오늘 14:20','오늘 13:48','오늘 13:25','오늘 12:52','오늘 11:40','오늘 10:16','어제 16:30','어제 15:12','어제 13:44','어제 11:05','12월 10일 15:32','12월 10일 14:18','12월 9일 16:04','12월 9일 13:27','12월 8일 14:50'];
+      const currentStudent={id:'seo-yun',name:'이서윤',className:'3학년 2반',career:'교육 / 체육교육',source:'2027학년도 6월 모의평가',passage:samplePassage,question:'Why should instructors explain the principles behind physical activities?',answer:'Understanding the principles helps participants take greater ownership of their development.',evidence:'“If participants understand the principles of these activities, it enables them to gradually take fuller ownership of their own development.”',activity:'문항 제작',status:'pending',time:dates[0],chatQuestion:'활동의 원리를 설명하는 것이 왜 중요한가요?',chatAnswer:'원리를 이해하면 참여자가 자신의 발달을 더 주도적으로 이끌 수 있기 때문입니다.',feedback:'지문에 제시된 활동 원리와 자기주도성의 관계를 답안에서 구체적으로 설명해 보세요.',solving:'학우 문항 풀이 기록이 아직 없습니다.',revision:'문항 초안 작성 중입니다.'};
+      const teacherRoster=[currentStudent,...peerSamples.map((item,i)=>({id:`classmate-${i+1}`,name:studentNames[i],className:classNames[i],career:item.career,source:item.source,passage:item.passage,question:item.question,answer:item.answer,evidence:item.evidence,activity:i%4===3?'학우 문항 풀이':'문항 제작',status:i%5===0?'revision':i%3===0?'approved':'pending',time:dates[i+1],chatQuestion:item.question,chatAnswer:item.answer,feedback:'질문이 지문의 핵심을 잘 묻고 있습니다. 답안의 핵심 요소와 근거가 서로 분명하게 연결되는지 확인해 보세요.',solving:'학우 문항을 읽고 핵심 답안과 지문 근거를 작성했습니다.',revision:'초안에서 빠진 조건을 보완하고 지문 근거를 구체화했습니다.'}))];
+      let selectedTeacherStudent=currentStudent;
+      const statusLabel=s=>s==='approved'?'공개 승인':s==='revision'?'보완 요청':'검토 대기';
+      const renderTeacherStudent=student=>{selectedTeacherStudent=student;document.querySelectorAll('[data-activity]').forEach(row=>row.classList.toggle('is-selected',row.dataset.activity===student.id));$('teacher-detail-title').textContent=`${student.name} · ${student.activity}`;$('teacher-detail-time').textContent=`${student.className} · ${student.time}`;$('teacher-class').textContent=student.className;$('teacher-career').textContent=student.career;$('teacher-source').textContent=student.source;$('teacher-passage').textContent=student.passage;$('teacher-question').textContent=student.question;$('teacher-answer').textContent=student.answer;$('teacher-evidence').textContent=student.evidence;$('teacher-feedback-summary').textContent=student.feedback;$('teacher-chat-question').textContent=student.chatQuestion;$('teacher-chat-answer').textContent=student.chatAnswer;$('teacher-solving-summary').textContent=student.solving;$('teacher-revision-summary').textContent=student.revision;$('teacher-feedback').value=student.feedback;$('teacher-status').value=student.status;$('review-status').textContent=statusLabel(student.status);$('review-status').className=`review-status-tag ${student.status==='approved'?'is-approved':student.status==='revision'?'is-revision':'is-pending'}`};
+      const activityList=$('teacher-activity-list');
+      teacherRoster.forEach(student=>{const row=document.createElement('button');row.type='button';row.className='demo-activity-card activity-card';row.dataset.activity=student.id;row.dataset.class=student.className;row.dataset.activityType=student.activity;row.dataset.search=`${student.name} ${student.className} ${student.career} ${student.name.toLowerCase()}@student.class.lab`.toLowerCase();const top=document.createElement('span');top.className='activity-card-top';const name=document.createElement('strong');name.className='activity-card-name';name.textContent=student.name;const time=document.createElement('time');time.className='activity-card-time';time.textContent=student.time;top.append(name,time);const bottom=document.createElement('span');bottom.className='activity-card-bottom';const type=document.createElement('span');type.className='activity-type-tag';type.textContent=student.activity;const status=document.createElement('span');status.className=`review-status-tag ${student.activity==='학우 문항 풀이'?'is-approved':student.status==='approved'?'is-approved':student.status==='revision'?'is-revision':'is-pending'}`;status.textContent=student.activity==='학우 문항 풀이'?'풀이 완료':statusLabel(student.status);bottom.append(type,status);row.append(top,bottom);row.addEventListener('click',()=>renderTeacherStudent(student));activityList.append(row)});
+      renderTeacherStudent(currentStudent);
+      const applyTeacherFilters=()=>{const q=$('student-search').value.trim().toLowerCase(),classFilter=$('class-filter').value,activityFilter=$('activity-filter').value;let visible=0;document.querySelectorAll('[data-activity]').forEach(row=>{const show=(!q||row.dataset.search.includes(q))&&(classFilter==='all'||row.dataset.class===classFilter)&&(activityFilter==='all'||row.dataset.activityType===activityFilter);row.hidden=!show;if(show)visible++});$('activity-summary').textContent=`${visible}명 표시 · 총 15명 (현재 학생 1명 + 학우 14명)`;$('teacher-count-badge').textContent=`${visible} / 15명`};
+      $('student-search').addEventListener('input',applyTeacherFilters);$('class-filter').addEventListener('change',applyTeacherFilters);$('activity-filter').addEventListener('change',applyTeacherFilters);
+      $('reset-filters').addEventListener('click',()=>{$('class-filter').value='all';$('student-search').value='';$('activity-filter').value='all';applyTeacherFilters()});
+      $('save-review').addEventListener('click',()=>{const value=$('teacher-status').value;selectedTeacherStudent.status=value;selectedTeacherStudent.feedback=$('teacher-feedback').value;$('review-status').textContent=statusLabel(value);$('review-status').className=`review-status-tag ${value==='approved'?'is-approved':value==='revision'?'is-revision':'is-pending'}`;const row=document.querySelector(`[data-activity="${selectedTeacherStudent.id}"]`);const badge=row?.querySelector('.review-status-tag');if(badge&&selectedTeacherStudent.activity!=='학우 문항 풀이'){badge.textContent=statusLabel(value);badge.className=`review-status-tag ${value==='approved'?'is-approved':value==='revision'?'is-revision':'is-pending'}`}$('teacher-feedback-summary').textContent=selectedTeacherStudent.feedback;$('review-message').textContent='검토 의견과 상태를 이 화면에 반영했습니다.';toast(`검토 상태 저장 · ${statusLabel(value)}`)});
+      $('refresh-list').addEventListener('click',()=>{applyTeacherFilters();toast('학생 활동 15명을 다시 표시했어요.')});    })()
   </script></body>
 
 </html>
