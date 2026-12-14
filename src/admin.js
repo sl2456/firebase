@@ -502,17 +502,17 @@ async function loadActivities() {
 }
 
 function setupDashboard(user) {
-  state.user = user || null
+  state.user = user
   const isAdmin = isAdminUser(user)
-  const name = user?.displayName || '평가용 임시 열람 (교사 모드)'
+  const name = user.displayName || '교사 계정'
   $('teacher-name').textContent = name
-  $('teacher-email').textContent = user?.email || '임시 개방 모드 · 비로그인 열람 가능'
+  $('teacher-email').textContent = user.email || ''
   $('teacher-avatar').textContent = name.trim().charAt(0) || '교'
   const badge = document.querySelector('.teacher-admin-badge')
   if (badge) {
-    badge.textContent = isAdmin ? '관리자 인증됨' : '임시 개방 (평가용)'
+    badge.textContent = isAdmin ? '관리자 인증됨' : '임시 개방 (로그인 확인됨)'
   }
-  $('teacher-logout-btn').hidden = !user
+  $('teacher-logout-btn').hidden = false
   $('teacher-dashboard').hidden = false
   loadActivities()
 }
@@ -624,22 +624,26 @@ function setupControls() {
 }
 
 async function initTeacherMonitor() {
-  // [임시 개방] 평가 기간 동안 관리자 UID 제한 없이 teacherMonitor.html을 열어 둡니다.
-  // 평가 종료 후 다시 잠그려면 !isFirebaseConfigured() / !isAdminUser(user) 시 './index.html' 리다이렉트를 복구하세요.
+  // [임시 개방] 평가 기간 동안 Google 로그인만 완료하면(학생·교사 모두) teacherMonitor.html 접근을 허용합니다.
+  // 평가 종료 후 관리자 전용으로 되돌리려면 if (!isAdminUser(user)) 로 복구하세요.
   if (!isFirebaseConfigured()) {
-    setupControls()
-    setupDashboard(null)
+    window.location.replace('./index.html')
     return
   }
 
   try {
     await resolveGoogleRedirect()
   } catch {
-    // 리다이렉트 복귀 오류가 있어도 임시 개방 상태에서는 화면을 유지합니다.
+    window.location.replace('./index.html')
+    return
   }
 
   setupControls()
   subscribeAuthState((user) => {
+    if (!user) {
+      window.location.replace('./index.html')
+      return
+    }
     setupDashboard(user)
   })
 }

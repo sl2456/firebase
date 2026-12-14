@@ -30,18 +30,19 @@ function updateAccessByAuth(user) {
   $('auth-logged-out-view').hidden = isSignedIn
   $('auth-logged-in-view').hidden = !isSignedIn
 
-  // [임시 개방] 평가 기간 동안 교사 화면 진입 버튼과 링크를 열어 둡니다.
-  // 평가 종료 후 관리자 전용으로 되돌리려면 hero-teacher-btn / footer-teacher / role-teacher-locked에 isAdmin 조건을 복구하세요.
-  $('hero-auth-actions').hidden = false
-  $('hero-teacher-btn').hidden = false
-  $('nav-student').hidden = false
-  $('nav-teacher').hidden = false
-  $('role-student-btn').hidden = false
-  $('role-teacher-btn').hidden = false
+  // [임시 개방] 평가 기간 동안 Google 로그인을 완료한 사용자(학생·교사 모두)에게 교사 화면 버튼을 열어 둡니다.
+  // 평가 종료 후 관리자 전용으로 되돌리려면 hero-teacher-btn / nav-teacher / role-teacher-btn / footer-teacher에 isAdmin 조건을 복구하세요.
+  $('hero-auth-actions').hidden = !isSignedIn
+  $('hero-teacher-btn').hidden = !isSignedIn
+  $('nav-student').hidden = !isSignedIn
+  $('nav-teacher').hidden = !isSignedIn
+  $('role-student-btn').hidden = !isSignedIn
+  $('role-teacher-btn').hidden = !isSignedIn
   $('role-student-locked').hidden = isSignedIn
-  $('role-teacher-locked').hidden = true
-  $('footer-student').hidden = false
-  $('footer-teacher').hidden = false
+  $('role-teacher-locked').hidden = isSignedIn
+  $('role-teacher-locked').textContent = '상단에서 Google 로그인 후 이용 가능'
+  $('footer-student').hidden = !isSignedIn
+  $('footer-teacher').hidden = !isSignedIn
 
   if (isSignedIn) {
     $('auth-user-name').textContent = user.displayName
