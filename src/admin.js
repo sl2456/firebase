@@ -13,6 +13,7 @@ import {
   saveStudentClass,
   saveTeacherReview,
 } from './studentFirestoreService.js'
+import { SAMPLE_CAREER_PASSAGE, SAMPLE_PEER_ITEMS } from './samplePeerData.js'
 
 const $ = (id) => document.getElementById(id)
 const activityTypeLabels = {
@@ -29,11 +30,82 @@ const reviewLabels = {
 
 const state = {
   user: null,
+  isSampleFallback: false,
   labs: [],
   activities: [],
   selectedDates: new Set(),
   selectedActivityId: null,
   loading: false,
+}
+
+function buildFallbackSampleLabs() {
+  const now = Date.now()
+  const classNames = ['3학년 2반', '3학년 3반', '3학년 4반', '3학년 5반']
+  const sampleStudents = ['이서윤', '박민준', '김하은', '정우진', '최서연', '윤지호']
+  const baseItems = [
+    {
+      careerField: SAMPLE_CAREER_PASSAGE.careerField,
+      source: SAMPLE_CAREER_PASSAGE.source,
+      passage: SAMPLE_CAREER_PASSAGE.passage,
+      analysis: SAMPLE_CAREER_PASSAGE.analysis,
+      questionType: '논리적 관계·인과 분석 서술형',
+      question:
+        'Why should instructors explain the principles behind physical activities instead of only giving directions?',
+      sampleAnswer:
+        'Understanding the principles helps participants grasp how activities improve performance and take fuller ownership of their own development.',
+      evidence: SAMPLE_CAREER_PASSAGE.analysis.evidence,
+    },
+    ...SAMPLE_PEER_ITEMS.slice(0, 5),
+  ]
+
+  return baseItems.map((item, index) => {
+    const submittedIso = new Date(now - index * 3600 * 1000).toISOString()
+    const status = index === 0 ? 'pending' : index % 3 === 0 ? 'revision_requested' : 'approved'
+    const name = sampleStudents[index] || `샘플 학생 ${index + 1}`
+    return {
+      id: `sample-lab-${index + 1}`,
+      uid: `sample-uid-${index + 1}`,
+      studentName: `${name} (평가 샘플)`,
+      studentEmail: `sample${index + 1}@student.class.lab`,
+      className: classNames[index % classNames.length],
+      careerField: item.careerField || '진로 분야',
+      passageSource: item.source || '출처',
+      passageText: item.passage || '',
+      analysis: item.analysis || {
+        mainIdea: '지문의 핵심 주장과 근거를 정리한 예시 분석입니다.',
+        details: '주요 개념과 사례를 정리했습니다.',
+        logic: '원인-결과 및 대조 구조를 파악했습니다.',
+        evidence: item.evidence || '',
+      },
+      chatMessages: [
+        {
+          role: 'assistant',
+          content: '이 지문에서 글쓴이가 가장 강조하고 싶은 핵심 조건은 무엇인가요?',
+          timestamp: submittedIso,
+        },
+        {
+          role: 'user',
+          content: '핵심 근거 문장을 바탕으로 핵심 내용을 정리해 보았습니다.',
+          timestamp: submittedIso,
+        },
+      ],
+      authoredItem: {
+        questionType: item.questionType || '서술형 문항',
+        question: item.question || '',
+        sampleAnswer: item.sampleAnswer || '',
+        evidence: item.evidence || '',
+        feedback: '질문이 지문의 핵심을 명확히 묻고 있습니다. 근거 문장과 답안의 핵심 요소를 연결해 확인해 보세요.',
+        teacherFeedback: '지문 근거와 예시 답안이 잘 연결되어 있습니다.',
+      },
+      statuses: {
+        teacherReviewStatus: status,
+      },
+      submittedAt: {
+        authoringReviewRequestedAt: submittedIso,
+      },
+      updatedAt: submittedIso,
+    }
+  })
 }
 
 function toDate(value) {
@@ -374,27 +446,48 @@ function setContent(id, value) {
 
 async function loadActivities() {
   state.loading = true
+  state.isSampleFallback = false
   renderActivityList()
   try {
-    state.labs = await loadAllStudentLabs()
-    const legacyApprovals = state.labs.filter((lab) =>
-      lab.statuses?.teacherReviewStatus === 'approved' &&
-      !lab.sharedPeerItemId &&
-      lab.passageText &&
-      lab.authoredItem?.question
-    )
-    for (const lab of legacyApprovals) {
-      try {
-        lab.sharedPeerItemId = await saveTeacherReview(
-          lab.uid || lab.id,
-          lab.authoredItem?.teacherFeedback || '',
-          'approved',
-          lab
-        )
-      } catch (error) {
-        showToast(`기존 승인 문항 공개 자료를 갱신하지 못했습니다: ${error.message}`, true)
+    let loaded = []
+    let usedFallback = false
+    try {
+      loaded = await loadAllStudentLabs()
+    } catch {
+      usedFallback = true
+    }
+
+    if ((usedFallback || loaded.length === 0) && !isAdminUser(state.user)) {
+      state.labs = buildFallbackSampleLabs()
+      state.isSampleFallback = true
+      if (usedFallback) {
+        showToast('평가용 임시 개방 모드: Firestore 권한 제한으로 샘플 데이터를 표시합니다.')
+      }
+    } else {
+      state.labs = loaded
+    }
+
+    if (!state.isSampleFallback) {
+      const legacyApprovals = state.labs.filter((lab) =>
+        lab.statuses?.teacherReviewStatus === 'approved' &&
+        !lab.sharedPeerItemId &&
+        lab.passageText &&
+        lab.authoredItem?.question
+      )
+      for (const lab of legacyApprovals) {
+        try {
+          lab.sharedPeerItemId = await saveTeacherReview(
+            lab.uid || lab.id,
+            lab.authoredItem?.teacherFeedback || '',
+            'approved',
+            lab
+          )
+        } catch (error) {
+          showToast(`기존 승인 문항 공개 자료를 갱신하지 못했습니다: ${error.message}`, true)
+        }
       }
     }
+
     state.activities = buildActivities(state.labs)
     renderClassOptions()
     renderDateOptions()
@@ -409,11 +502,17 @@ async function loadActivities() {
 }
 
 function setupDashboard(user) {
-  state.user = user
-  const name = user.displayName || '교사 계정'
+  state.user = user || null
+  const isAdmin = isAdminUser(user)
+  const name = user?.displayName || '평가용 임시 열람 (교사 모드)'
   $('teacher-name').textContent = name
-  $('teacher-email').textContent = user.email || ''
+  $('teacher-email').textContent = user?.email || '임시 개방 모드 · 비로그인 열람 가능'
   $('teacher-avatar').textContent = name.trim().charAt(0) || '교'
+  const badge = document.querySelector('.teacher-admin-badge')
+  if (badge) {
+    badge.textContent = isAdmin ? '관리자 인증됨' : '임시 개방 (평가용)'
+  }
+  $('teacher-logout-btn').hidden = !user
   $('teacher-dashboard').hidden = false
   loadActivities()
 }
@@ -442,6 +541,15 @@ function setupControls() {
     try {
       const feedback = $('teacher-feedback').value.trim()
       const status = $('teacher-review-status').value
+      if (state.isSampleFallback) {
+        activity.lab.authoredItem = { ...activity.lab.authoredItem, teacherFeedback: feedback }
+        activity.lab.statuses = { ...activity.lab.statuses, teacherReviewStatus: status }
+        activity.lab.teacherReviewUpdatedAt = new Date().toISOString()
+        $('review-save-message').textContent = '평가용 샘플 화면에 반영되었습니다.'
+        renderActivityList()
+        showToast('평가용 임시 미리보기 화면에 검토 상태를 반영했습니다.')
+        return
+      }
       const sharedId = await saveTeacherReview(activity.lab.uid || activity.lab.id, feedback, status, activity.lab)
       activity.lab.authoredItem = { ...activity.lab.authoredItem, teacherFeedback: feedback }
       activity.lab.statuses = { ...activity.lab.statuses, teacherReviewStatus: status }
@@ -467,6 +575,14 @@ function setupControls() {
     const button = $('save-class-btn')
     button.disabled = true
     try {
+      if (state.isSampleFallback) {
+        activity.lab.className = className
+        renderClassOptions()
+        $('class-filter').value = className
+        renderActivityList()
+        showToast('평가용 임시 미리보기 화면에 학급을 반영했습니다.')
+        return
+      }
       await saveStudentClass(activity.lab.uid || activity.lab.id, className)
       activity.lab.className = className
       renderClassOptions()
@@ -487,7 +603,10 @@ function setupControls() {
     const button = $('delete-activity-btn')
     button.disabled = true
     try {
-      await deleteStudentActivity(activity.lab.uid || activity.lab.id, activity.id)
+      if (!state.isSampleFallback) {
+        await deleteStudentActivity(activity.lab.uid || activity.lab.id, activity.id)
+      }
+      activity.lab.teacherDeletedActivities = [...new Set([...(activity.lab.teacherDeletedActivities || []), activity.id])]
       activity.lab.teacherDeletedActivities = [...new Set([...(activity.lab.teacherDeletedActivities || []), activity.id])]
       state.activities = buildActivities(state.labs)
       state.selectedActivityId = null
@@ -505,24 +624,22 @@ function setupControls() {
 }
 
 async function initTeacherMonitor() {
+  // [임시 개방] 평가 기간 동안 관리자 UID 제한 없이 teacherMonitor.html을 열어 둡니다.
+  // 평가 종료 후 다시 잠그려면 !isFirebaseConfigured() / !isAdminUser(user) 시 './index.html' 리다이렉트를 복구하세요.
   if (!isFirebaseConfigured()) {
-    window.location.replace('./index.html')
+    setupControls()
+    setupDashboard(null)
     return
   }
 
   try {
     await resolveGoogleRedirect()
   } catch {
-    window.location.replace('./index.html')
-    return
+    // 리다이렉트 복귀 오류가 있어도 임시 개방 상태에서는 화면을 유지합니다.
   }
 
   setupControls()
   subscribeAuthState((user) => {
-    if (!isAdminUser(user)) {
-      window.location.replace('./index.html')
-      return
-    }
     setupDashboard(user)
   })
 }

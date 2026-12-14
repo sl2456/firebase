@@ -2297,6 +2297,7 @@
       transform: translateY(0);
     }
 
+    .demo-home-view[hidden],
     .demo-teacher-view[hidden] {
       display: none !important;
     }
@@ -2321,21 +2322,243 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="진로 지문 서술형 문항 LAB 데모">
+      <a class="brand" href="#top" data-mode-jump="home" aria-label="진로 지문 서술형 문항 LAB 데모">
         <span class="brand-mark">LAB</span>
         <span class="brand-text"><span class="brand-title">진로 지문 서술형 문항 LAB</span><span class="brand-sub">고3 영어 독해와 작문 ·
             4. Deliver Your Voice</span></span>
       </a>
       <nav class="site-nav demo-role-switch" aria-label="데모 화면 선택">
-        <a class="nav-link" href="#top">홈</a>
-        <button class="nav-link is-active" type="button" data-mode="student">학생 활동</button>
+        <button class="nav-link is-active" type="button" data-mode="home">홈</button>
+        <button class="nav-link" type="button" data-mode="student">학생 활동</button>
         <button class="nav-link" type="button" data-mode="teacher">교사 화면</button>
       </nav>
     </div>
   </header>
 
   <main id="top">
-    <section id="student-page" class="student-main">
+    <section id="home-view" class="demo-home-view" aria-label="홈 화면 데모">
+      <section class="hero-section">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow-row">
+              <span class="pill-badge pill-sage">고3 영어 독해와 작문 · 4. Deliver Your Voice</span>
+              <span class="pill-badge pill-orange">총 3차시 프로젝트</span>
+            </div>
+
+            <h1 class="hero-title">
+              <span class="accent-orange">출제자 모드 ON!</span><br />
+              진로 지문 서술형 문항 LAB
+            </h1>
+
+            <p class="hero-desc">
+              내 진로와 맞닿은 수능 영어 지문을 깊이 읽고, 지문 근거를 바탕으로 직접 서술형 문항과 예시 답안을 설계해 보세요.
+              피드백을 반영해 다듬은 문항을 학우들과 나누어 풀고, 교사는 문항 검토와 학습 과정을 함께 살피며 수업을 이끕니다.
+            </p>
+
+            <div id="demo-auth-gate-box" class="auth-gate-box">
+              <div id="demo-auth-logged-out" class="auth-gate-row">
+                <div class="auth-gate-info">
+                  <strong>Google 계정 로그인 후 시작하기 (단독 데모)</strong>
+                  <span>데모에서는 실제 Google 인증 없이 바로 로그인 상태를 체험할 수 있습니다.</span>
+                </div>
+                <button id="demo-google-login-btn" type="button" class="btn btn-google">
+                  <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.56-5.15 3.56-8.66Z" />
+                    <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.9l-3.87-3.01c-1.07.72-2.44 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z" />
+                    <path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28V6.62H1.27A12 12 0 0 0 0 12c0 1.94.46 3.78 1.27 5.38l4-3.1Z" />
+                    <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.87 8.87 4.76 12 4.76Z" />
+                  </svg>
+                  <span>Google로 로그인</span>
+                </button>
+              </div>
+
+              <div id="demo-auth-logged-in" class="auth-gate-row" hidden>
+                <div class="auth-gate-info">
+                  <strong>이서윤님으로 로그인됨 (데모)</strong>
+                  <span>demo.student@class.lab · 단독 체험 모드</span>
+                </div>
+                <button id="demo-google-logout-btn" type="button" class="btn btn-ghost btn-sm">로그아웃</button>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" data-mode-jump="student">학생 활동 시작하기</button>
+              <button class="btn btn-teacher" type="button" data-mode-jump="teacher">교사 화면 보기</button>
+            </div>
+          </div>
+
+          <aside class="summary-card" aria-label="수업 협력 구조 요약">
+            <div class="summary-card-header">
+              <h2 class="summary-card-title">이 앱에서 일어나는 수업 흐름</h2>
+              <span class="summary-tag">형성 중심 학습</span>
+            </div>
+
+            <ul class="summary-list">
+              <li class="summary-item">
+                <span class="summary-dot dot-sage">1</span>
+                <div>
+                  <strong>학생 · 진로 지문 분석과 출제</strong>
+                  <span>진로 분야의 수능 지문을 등록해 주장·요지·세부 정보·논리 관계를 분석하고, 서술형 문항과 예시 답안을 작성합니다.</span>
+                </div>
+              </li>
+              <li class="summary-item">
+                <span class="summary-dot dot-orange">2</span>
+                <div>
+                  <strong>앱 형성 피드백 &amp; 교사 검토·승인</strong>
+                  <span>지문 근거와 핵심 내용을 점검하는 앱 피드백과 교사의 검토를 거쳐 다듬어진 문항만 학급에 공개됩니다.</span>
+                </div>
+              </li>
+              <li class="summary-item">
+                <span class="summary-dot dot-sage">3</span>
+                <div>
+                  <strong>학우 문항 풀이 &amp; 과정 성찰</strong>
+                  <span>학우의 문항을 풀고 근거를 제출한 뒤, 예시 답안의 핵심 내용과 지문 근거를 참고해 자신의 답을 보완하고 성찰합니다.</span>
+                </div>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="demo-flow-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">3-SESSION WORKFLOW</span>
+            <h2 class="section-title" id="demo-flow-heading">3차시 학습 흐름 안내</h2>
+            <p class="section-subtitle">
+              지문을 읽는 독자에서 질문을 만드는 출제자로, 다시 서로의 생각을 읽고 답을 다듬는 협력 학습으로 이어집니다.
+            </p>
+          </div>
+
+          <div class="flow-grid">
+            <article class="flow-card">
+              <div class="flow-card-top">
+                <span class="session-badge">1차시</span>
+                <span class="flow-phase">탐색 및 분석</span>
+              </div>
+              <h3>진로 지문 등록과 구조 분석</h3>
+              <p>자신의 진로 관심 분야를 선택하고 관련 수능 영어 지문과 출처를 등록해 핵심 구조를 파악합니다.</p>
+              <ul class="flow-steps">
+                <li>진로 분야 선택 및 지문·출처 등록</li>
+                <li>글의 주장과 요지, 세부 정보 정리</li>
+                <li>문단 간 논리적 관계와 근거 문장 표시</li>
+              </ul>
+            </article>
+
+            <article class="flow-card flow-card--accent">
+              <div class="flow-card-top">
+                <span class="session-badge">2차시</span>
+                <span class="flow-phase">출제 및 수정</span>
+              </div>
+              <h3>서술형 문항 출제와 피드백 반영</h3>
+              <p>지문 근거를 바탕으로 서술형 문항과 예시 답안을 만들고, 피드백을 반영해 문항을 정교화합니다.</p>
+              <ul class="flow-steps">
+                <li>지문 근거 기반 서술형 문항·예시 답안 작성</li>
+                <li>앱 형성 피드백 확인 및 초안 수정</li>
+                <li>교사 검토와 공개 승인 후 학급 공유</li>
+              </ul>
+            </article>
+
+            <article class="flow-card">
+              <div class="flow-card-top">
+                <span class="session-badge">3차시</span>
+                <span class="flow-phase">풀이 및 성찰</span>
+              </div>
+              <h3>학우 문항 풀이와 답안 보완</h3>
+              <p>승인된 학우의 문항을 직접 풀고, 예시 답안의 핵심 내용과 지문 근거를 참고해 답안을 보완합니다.</p>
+              <ul class="flow-steps">
+                <li>학우 문항 풀이 및 지문 근거 제출</li>
+                <li>핵심 내용·근거 기반 풀이 답안 보완</li>
+                <li>초안·수정본·피드백을 비교하며 성찰</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="demo-roles-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">ROLES &amp; SPACES</span>
+            <h2 class="section-title" id="demo-roles-heading">학생과 교사의 역할</h2>
+            <p class="section-subtitle">
+              데모에서는 로그인 절차 없이 학생 활동과 교사 모니터링 화면을 바로 전환해 볼 수 있습니다.
+            </p>
+          </div>
+
+          <div class="roles-grid">
+            <article class="role-card role-card--student">
+              <div>
+                <span class="role-label">STUDENT WORKSPACE · 학생 활동</span>
+                <h3>학생 활동 화면</h3>
+                <p>진로 지문 등록부터 분석, 서술형 문항 제작, 피드백 반영, 학우 문항 풀이 및 성찰까지 전 과정을 진행합니다.</p>
+                <ul class="check-list">
+                  <li>진로 관심 분야 선택 및 수능 영어 지문·출처 등록</li>
+                  <li>주장·요지·세부 정보·논리 관계와 근거 분석</li>
+                  <li>서술형 문항·예시 답안 작성 및 앱·교사 피드백 반영</li>
+                  <li>학급 공유 문항 풀이, 답안 보완 및 학습 과정 성찰</li>
+                </ul>
+              </div>
+              <div>
+                <button class="btn btn-primary" type="button" data-mode-jump="student">학생 활동 시작하기</button>
+              </div>
+            </article>
+
+            <article class="role-card role-card--teacher">
+              <div>
+                <span class="role-label">TEACHER MONITOR · 교사 모니터링</span>
+                <h3>교사 모니터링 화면</h3>
+                <p>학급별 진행 현황과 학생이 등록한 지문·출처를 확인하고, 문항 검토와 공개 승인 및 수업 피드백을 제공합니다.</p>
+                <ul class="check-list">
+                  <li>학급·학생 현황 관리 및 등록 지문·출처 확인</li>
+                  <li>공유 전 서술형 문항과 예시 답안 검토 및 피드백 작성</li>
+                  <li>학급 공유를 위한 문항 공개 승인 관리</li>
+                  <li>학생별 제출·수정·풀이 이력과 어려움 지점 파악</li>
+                </ul>
+              </div>
+              <div>
+                <button class="btn btn-teacher" type="button" data-mode-jump="teacher">교사 화면 보기</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="demo-principle-heading">
+        <div class="container">
+          <div class="principle-banner">
+            <div>
+              <span class="section-kicker">FEEDBACK PRINCIPLE</span>
+              <h3 id="demo-principle-heading">성적을 확정하는 채점이 아닌, 생각을 다듬는 형성 피드백</h3>
+              <p>
+                앱의 자동 피드백은 점수를 매겨 학생을 서열화하지 않습니다. 지문 근거와 답안의 핵심 내용이 잘 연결되었는지 스스로 점검하도록 돕고,
+                문항의 공개 승인과 최종 수업 지도는 선생님이 담당합니다.
+              </p>
+            </div>
+            <div class="principle-tags">
+              <div class="principle-chip">
+                <strong>출제 단계 피드백</strong> · 문항의 명확성, 지문 근거 일치, 예시 답안 핵심 요소 점검
+              </div>
+              <div class="principle-chip">
+                <strong>풀이 단계 피드백</strong> · 내 답안의 핵심 내용 포함 여부와 지문 근거 보완 안내
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <span>출제자 모드 ON! 진로 지문 서술형 문항 LAB · 단독 인터랙티브 데모</span>
+          <div class="footer-links">
+            <button class="text-button" type="button" data-mode-jump="student">학생 활동</button>
+            <button class="text-button" type="button" data-mode-jump="teacher">교사 화면</button>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <section id="student-page" class="student-main" hidden>
       <div class="container">
         <div class="workspace-header">
           <div>
@@ -2508,7 +2731,7 @@
               <h1>활동 기록</h1>
             </div><button class="btn btn-ghost btn-sm" id="refresh-list" type="button">새로고침</button>
           </div>
-          <p id="activity-summary" class="activity-summary">학생 15명 · 현재 학생 1명 + 학우 14명</p>
+          <p id="activity-summary" class="activity-summary">학생 15명</p>
           <div id="teacher-activity-list" class="activity-list" aria-label="학생 15명의 활동 목록"></div>
         </section>
         <section class="teacher-detail-panel">
@@ -2754,7 +2977,11 @@
       const choosePeer=s=>{selected=s;document.querySelectorAll('[data-peer-sample]').forEach(b=>b.classList.toggle('is-selected',b.dataset.peerSample===s.id));$('peer-career-badge').textContent=s.career;$('peer-source-badge').textContent=s.source;$('peer-passage').textContent=s.passage;$('peer-question-text').textContent=s.question;$('peer-sample-answer').textContent=s.answer;$('peer-sample-evidence').textContent=s.evidence;$('solve-initial-form').hidden=false;$('solve-post-submit').hidden=true;$('solve-answer').value='';$('solve-evidence').value='';$('solve-revised-answer').value='';$('solve-revised-evidence').value='';$('solve-status-badge').textContent='풀이 전';$('solve-status-badge').className='status-badge status-badge--pending';$('reflect-peer-title').textContent=`${sampleTitle(s)} (${s.career})`; $('reflect-solve-init').textContent='제출 전입니다.';$('reflect-solve-rev').textContent='보완 전입니다.'};
       peerSamples.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='peer-choice';b.dataset.peerSample=s.id;b.innerHTML=`<span class="pill-badge pill-sage"></span><strong></strong><span></span>`;b.children[0].textContent=s.author;b.children[1].textContent=s.career;b.children[2].textContent=s.source;b.addEventListener('click',()=>choosePeer(s));$('peer-selector').append(b)});choosePeer(selected);
       document.querySelectorAll('.step-tab').forEach(b=>b.addEventListener('click',()=>selectStep(b.dataset.step)));document.querySelectorAll('[data-next],[data-prev]').forEach(b=>b.addEventListener('click',()=>selectStep(b.dataset.next||b.dataset.prev)));
-      document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const teacher=b.dataset.mode==='teacher';document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('is-active',x===b));$('student-page').hidden=teacher;$('teacher-view').hidden=!teacher;window.scrollTo({top:0,behavior:'smooth'})}));
+      const setDemoMode=mode=>{document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('is-active',x.dataset.mode===mode));$('home-view').hidden=mode!=='home';$('student-page').hidden=mode!=='student';$('teacher-view').hidden=mode!=='teacher';window.scrollTo({top:0,behavior:'smooth'})};
+      document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setDemoMode(b.dataset.mode)));
+      document.querySelectorAll('[data-mode-jump]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();setDemoMode(b.dataset.modeJump)}));
+      $('demo-google-login-btn').addEventListener('click',()=>{$('demo-auth-gate-box').classList.add('is-signed-in');$('demo-auth-logged-out').hidden=true;$('demo-auth-logged-in').hidden=false;toast('데모 계정(이서윤)으로 로그인했습니다.')});
+      $('demo-google-logout-btn').addEventListener('click',()=>{$('demo-auth-gate-box').classList.remove('is-signed-in');$('demo-auth-logged-out').hidden=false;$('demo-auth-logged-in').hidden=true;toast('데모 로그아웃 상태입니다.')});
       $('demo-api-form').addEventListener('submit',e=>{e.preventDefault();$('demo-api-key').value='';$('api-key-status').textContent='데모 연결 예시 · 실제 API 미연결';$('api-key-status').className='status-badge status-badge--waiting';$('chatbot-locked').hidden=true;$('chatbot-panel').hidden=false;$('chat-need-passage').hidden=!(!$('passage').value.trim());toast('데모 상태만 변경했어요. 실제 API에는 연결되지 않습니다.')});$('toggle-api-key').addEventListener('click',()=>{$('demo-api-key').type=$('demo-api-key').type==='password'?'text':'password';$('toggle-api-key').textContent=$('demo-api-key').type==='password'?'보기':'숨기기'});
       $('fill-sample').addEventListener('click',()=>{$('career').value='교육 / 체육교육';$('source').value='2027학년도 6월 모의평가';$('passage').value=samplePassage;$('analysis-main-idea').value='신체 활동 지도자는 지시를 따르게 하는 데 그치지 않고 활동의 원리와 신체 발달 효과를 설명해 학습자가 자신의 발달을 주도하도록 도와야 한다.';$('analysis-details').value='참여자의 마음가짐과 노력은 신체 발달에 영향을 준다. 준비운동이 수행 능력을 높이는 이유를 설명하면 학습자가 활동의 효과를 이해할 수 있다.';$('analysis-logic').value='통념 제시 → 기존 지시 중심 지도의 한계 → 활동 원리 설명의 필요성 → 학습자의 주도성 향상';$('analysis-evidence').value='“Instructors must raise participants’ awareness of how these activities enhance their physical performance.”';toast('예시 지문과 분석 내용을 입력했어요.')});
       $('passage-analysis-form').addEventListener('submit',e=>{e.preventDefault();$('passage-save-badge').textContent='저장됨 · 데모';$('passage-save-badge').className='status-badge status-badge--ready';$('chat-need-passage').hidden=true;$('passage-toast').hidden=false;$('passage-toast').textContent='데모 화면에 지문과 분석 내용이 반영됐어요. Firebase에는 저장되지 않습니다.';toast('지문을 데모 화면에 반영했어요.')});
@@ -2774,7 +3001,7 @@
       const activityList=$('teacher-activity-list');
       teacherRoster.forEach(student=>{const row=document.createElement('button');row.type='button';row.className='demo-activity-card activity-card';row.dataset.activity=student.id;row.dataset.class=student.className;row.dataset.activityType=student.activity;row.dataset.search=`${student.name} ${student.className} ${student.career} ${student.name.toLowerCase()}@student.class.lab`.toLowerCase();const top=document.createElement('span');top.className='activity-card-top';const name=document.createElement('strong');name.className='activity-card-name';name.textContent=student.name;const time=document.createElement('time');time.className='activity-card-time';time.textContent=student.time;top.append(name,time);const bottom=document.createElement('span');bottom.className='activity-card-bottom';const type=document.createElement('span');type.className='activity-type-tag';type.textContent=student.activity;const status=document.createElement('span');status.className=`review-status-tag ${student.activity==='학우 문항 풀이'?'is-approved':student.status==='approved'?'is-approved':student.status==='revision'?'is-revision':'is-pending'}`;status.textContent=student.activity==='학우 문항 풀이'?'풀이 완료':statusLabel(student.status);bottom.append(type,status);row.append(top,bottom);row.addEventListener('click',()=>renderTeacherStudent(student));activityList.append(row)});
       renderTeacherStudent(currentStudent);
-      const applyTeacherFilters=()=>{const q=$('student-search').value.trim().toLowerCase(),classFilter=$('class-filter').value,activityFilter=$('activity-filter').value;let visible=0;document.querySelectorAll('[data-activity]').forEach(row=>{const show=(!q||row.dataset.search.includes(q))&&(classFilter==='all'||row.dataset.class===classFilter)&&(activityFilter==='all'||row.dataset.activityType===activityFilter);row.hidden=!show;if(show)visible++});$('activity-summary').textContent=`${visible}명 표시 · 총 15명 (현재 학생 1명 + 학우 14명)`;$('teacher-count-badge').textContent=`${visible} / 15명`};
+      const applyTeacherFilters=()=>{const q=$('student-search').value.trim().toLowerCase(),classFilter=$('class-filter').value,activityFilter=$('activity-filter').value;let visible=0;document.querySelectorAll('[data-activity]').forEach(row=>{const show=(!q||row.dataset.search.includes(q))&&(classFilter==='all'||row.dataset.class===classFilter)&&(activityFilter==='all'||row.dataset.activityType===activityFilter);row.hidden=!show;if(show)visible++});$('activity-summary').textContent=`${visible}명 표시 · 총 15명`;$('teacher-count-badge').textContent=`${visible} / 15명`};
       $('student-search').addEventListener('input',applyTeacherFilters);$('class-filter').addEventListener('change',applyTeacherFilters);$('activity-filter').addEventListener('change',applyTeacherFilters);
       $('reset-filters').addEventListener('click',()=>{$('class-filter').value='all';$('student-search').value='';$('activity-filter').value='all';applyTeacherFilters()});
       $('save-review').addEventListener('click',()=>{const value=$('teacher-status').value;selectedTeacherStudent.status=value;selectedTeacherStudent.feedback=$('teacher-feedback').value;$('review-status').textContent=statusLabel(value);$('review-status').className=`review-status-tag ${value==='approved'?'is-approved':value==='revision'?'is-revision':'is-pending'}`;const row=document.querySelector(`[data-activity="${selectedTeacherStudent.id}"]`);const badge=row?.querySelector('.review-status-tag');if(badge&&selectedTeacherStudent.activity!=='학우 문항 풀이'){badge.textContent=statusLabel(value);badge.className=`review-status-tag ${value==='approved'?'is-approved':value==='revision'?'is-revision':'is-pending'}`}$('teacher-feedback-summary').textContent=selectedTeacherStudent.feedback;$('review-message').textContent='검토 의견과 상태를 이 화면에 반영했습니다.';toast(`검토 상태 저장 · ${statusLabel(value)}`)});
